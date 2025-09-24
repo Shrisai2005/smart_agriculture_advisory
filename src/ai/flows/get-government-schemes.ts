@@ -1,5 +1,3 @@
-// The AI flow for fetching government schemes and loans.
-
 'use server';
 
 /**
@@ -15,6 +13,7 @@ import {z} from 'genkit';
 
 const GetGovernmentSchemesInputSchema = z.object({
   cropName: z.string().optional().describe('The name of the crop to find relevant schemes for.'),
+  language: z.string().optional().describe('The language for the response. For example: en, hi, kn.'),
 });
 
 export type GetGovernmentSchemesInput = z.infer<typeof GetGovernmentSchemesInputSchema>;
@@ -44,6 +43,8 @@ const prompt = ai.definePrompt({
   input: {schema: GetGovernmentSchemesInputSchema},
   output: {schema: GetGovernmentSchemesOutputSchema},
   prompt: `You are an expert on agricultural support schemes and loans offered by the Government of India. Your role is to provide farmers with clear and accurate information.
+
+  The user's preferred language is: {{{language}}}. Please provide your entire response (names, descriptions, eligibility) in this language.
 
   Based on the user's query, provide a list of relevant programs. You must categorize each program as either a 'scheme' or a 'loan' and place it in the corresponding array in the output.
   

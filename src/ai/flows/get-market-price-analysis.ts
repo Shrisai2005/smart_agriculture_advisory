@@ -1,5 +1,3 @@
-// The AI flow for market price analysis and prediction.
-
 'use server';
 
 /**
@@ -17,6 +15,7 @@ import { format, subDays, addDays } from 'date-fns';
 const GetMarketPriceAnalysisInputSchema = z.object({
   cropName: z.string().describe('The name of the crop to analyze.'),
   location: z.string().describe('The location (e.g., state or major city in India) for the market analysis.'),
+  language: z.string().optional().describe('The language for the response. For example: en, hi, kn.'),
 });
 
 export type GetMarketPriceAnalysisInput = z.infer<typeof GetMarketPriceAnalysisInputSchema>;
@@ -49,6 +48,8 @@ const prompt = ai.definePrompt({
   input: {schema: GetMarketPriceAnalysisInputSchema.extend({ today: z.string() })},
   output: {schema: GetMarketPriceAnalysisOutputSchema},
   prompt: `You are an expert agricultural market analyst in India. Your task is to provide a simulated market price analysis for a specific crop in a given location.
+
+  The user's preferred language is: {{{language}}}. Please provide the 'analysis' section in this language. The price data should remain numerical.
 
   Today's date is: {{{today}}}.
 

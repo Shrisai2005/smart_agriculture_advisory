@@ -1,8 +1,11 @@
+
 "use client";
 
 import { useState } from "react";
 import Image from "next/image";
 import { detectCropPestsAndDiseases } from "@/ai/flows/detect-crop-pests-and-diseases";
+import { useLanguage } from "@/context/language-context";
+import { getTranslation } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
 import {
   Card,
@@ -35,6 +38,9 @@ type DetectionResult = {
 };
 
 export default function PestDetectionPage() {
+  const { language } = useLanguage();
+  const t = getTranslation(language);
+
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
   const [result, setResult] = useState<DetectionResult | null>(null);
@@ -71,6 +77,7 @@ export default function PestDetectionPage() {
     try {
       const response = await detectCropPestsAndDiseases({
         photoDataUri: preview,
+        language: language,
       });
       setResult(response);
     } catch (err) {
@@ -85,15 +92,14 @@ export default function PestDetectionPage() {
     <div className="grid gap-8 md:grid-cols-2 max-w-6xl mx-auto">
       <Card>
         <CardHeader>
-          <CardTitle>AI-Powered Pest & Disease Detection</CardTitle>
+          <CardTitle>{t.pestDetectionTitle}</CardTitle>
           <CardDescription>
-            Upload a photo of an affected crop to get an instant diagnosis and
-            solution.
+            {t.pestDetectionDescription}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
           <div className="space-y-2">
-            <Label htmlFor="crop-image">Upload Crop Image</Label>
+            <Label htmlFor="crop-image">{t.uploadImage}</Label>
             <Input id="crop-image" type="file" accept="image/*" onChange={handleFileChange} />
           </div>
           <div className="aspect-video w-full border-2 border-dashed rounded-lg flex items-center justify-center bg-muted/50 overflow-hidden">
@@ -117,7 +123,7 @@ export default function PestDetectionPage() {
             ) : (
               <div className="text-center text-muted-foreground p-4">
                 <Upload className="mx-auto h-12 w-12" />
-                <p>Image preview will appear here</p>
+                <p>{t.imagePreview}</p>
               </div>
             )}
           </div>
@@ -125,12 +131,12 @@ export default function PestDetectionPage() {
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                Analyzing...
+                {t.analyzing}...
               </>
             ) : (
               <>
                 <Bug className="mr-2 h-4 w-4" />
-                Detect Pest/Disease
+                {t.detect}
               </>
             )}
           </Button>
@@ -139,16 +145,16 @@ export default function PestDetectionPage() {
 
       <Card className="flex flex-col">
         <CardHeader>
-          <CardTitle>Analysis Report</CardTitle>
+          <CardTitle>{t.analysisReport}</CardTitle>
           <CardDescription>
-            The analysis results will be displayed below.
+            {t.reportDisplay}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex-1">
           {error && (
             <Alert variant="destructive">
               <AlertTriangle className="h-4 w-4" />
-              <AlertTitle>Analysis Failed</AlertTitle>
+              <AlertTitle>{t.analysisFailed}</AlertTitle>
               <AlertDescription>{error}</AlertDescription>
             </Alert>
           )}
@@ -163,8 +169,8 @@ export default function PestDetectionPage() {
           {!isLoading && !result && !error && (
             <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
                 <Bug className="h-16 w-16" />
-                <p className="mt-4">Awaiting image for analysis.</p>
-                <p className="text-sm">Upload an image to begin.</p>
+                <p className="mt-4">{t.awaitingImage}</p>
+                <p className="text-sm">{t.uploadToBegin}</p>
             </div>
           )}
           
@@ -173,7 +179,7 @@ export default function PestDetectionPage() {
               <div>
                 <h3 className="text-lg font-semibold flex items-center gap-2">
                   <Bug className="h-5 w-5 text-destructive" />
-                  Identified Issue
+                  {t.identifiedIssue}
                 </h3>
                 <p className="text-xl font-bold text-primary">{result.pestOrDisease}</p>
               </div>
@@ -181,7 +187,7 @@ export default function PestDetectionPage() {
               <div>
                 <h3 className="text-lg font-semibold flex items-center gap-2">
                   <FileHeart className="h-5 w-5 text-primary" />
-                  Diagnosis
+                  {t.diagnosis}
                 </h3>
                 <div className="prose prose-sm max-w-none mt-2">
                   <p>{result.diagnosis}</p>
@@ -191,7 +197,7 @@ export default function PestDetectionPage() {
               <div>
                 <h3 className="text-lg font-semibold flex items-center gap-2">
                   <FlaskConical className="h-5 w-5 text-primary" />
-                  Recommended Solution
+                  {t.recommendedSolution}
                 </h3>
                 <div className="prose prose-sm max-w-none mt-2">
                   <p>{result.solution}</p>
@@ -201,14 +207,14 @@ export default function PestDetectionPage() {
               <div>
                 <h3 className="text-lg font-semibold flex items-center gap-2">
                   <ShieldCheck className="h-5 w-5 text-primary" />
-                  Suitable Fertiliser & Medicine
+                  {t.fertilizerAndMedicine}
                 </h3>
                 <div className="prose prose-sm max-w-none mt-2 rounded-md border">
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Product</TableHead>
-                        <TableHead className="text-right">Estimated Price</TableHead>
+                        <TableHead>{t.product}</TableHead>
+                        <TableHead className="text-right">{t.estimatedPrice}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>

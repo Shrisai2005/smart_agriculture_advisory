@@ -12,6 +12,8 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { useLanguage } from "@/context/language-context";
+import { getTranslation } from "@/lib/i18n";
 
 type WeatherData = {
   location: string;
@@ -40,6 +42,9 @@ const iconMap = {
 };
 
 export default function WeatherPage() {
+  const { language } = useLanguage();
+  const t = getTranslation(language);
+
   const [weather, setWeather] = useState<WeatherData | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -91,9 +96,9 @@ export default function WeatherPage() {
         <div className="absolute inset-0 bg-black/50" />
         <div className="relative">
             <CardHeader className="text-white">
-            <CardTitle>Localized Weather Alerts</CardTitle>
+            <CardTitle>{t.weatherTitle}</CardTitle>
             <CardDescription className="text-gray-200">
-                Stay one step ahead with real-time weather alerts tailored for your neighborhood! Get precise updates on rain, storms, and heatwaves right when you need them to protect your crops.
+                {t.weatherDescription}
             </CardDescription>
             </CardHeader>
             <CardContent className="space-y-8">
@@ -103,13 +108,13 @@ export default function WeatherPage() {
                     <Input 
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
-                    placeholder="Where are you located? Let's keep you weather-ready!" 
+                    placeholder={t.weatherLocationPlaceholder} 
                     className="pl-10" 
                     disabled={loading}
                     />
                 </div>
                 <Button type="submit" disabled={loading || !location.trim()}>
-                    {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Search"}
+                    {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : t.search}
                 </Button>
                 </form>
 
@@ -136,7 +141,7 @@ export default function WeatherPage() {
             {weather && !loading && !error && (
                 <div className="bg-background/80 backdrop-blur-sm rounded-lg p-6 space-y-8">
                 <CardDescription className="text-center text-lg font-medium text-foreground">
-                    {`Weather for ${weather.location}`}
+                    {t.weatherFor.replace("{location}", weather.location)}
                 </CardDescription>
                 {/* Current Weather */}
                 <div className="flex flex-col md:flex-row items-center justify-between gap-8 rounded-xl bg-muted p-8">
@@ -148,14 +153,14 @@ export default function WeatherPage() {
                     </div>
                     </div>
                     <div className="text-center md:text-right space-y-2">
-                    <p>Humidity: {weather.humidity}%</p>
-                    <p>Wind: {weather.wind} km/h</p>
+                    <p>{t.humidity}: {weather.humidity}%</p>
+                    <p>{t.wind}: {weather.wind} km/h</p>
                     </div>
                 </div>
 
                 {/* 5-Day Hourly Forecast */}
                 <div>
-                    <h3 className="text-lg font-semibold mb-4 flex items-center gap-2"><CalendarDays className="w-5 h-5" /> 5-Day Hourly Forecast</h3>
+                    <h3 className="text-lg font-semibold mb-4 flex items-center gap-2"><CalendarDays className="w-5 h-5" /> {t.forecastTitle}</h3>
                     <div className="space-y-6">
                         {weather.forecast.map((daily) => (
                         <div key={daily.day}>
@@ -184,7 +189,7 @@ export default function WeatherPage() {
 
                 {/* Alerts */}
                 <div>
-                    <h3 className="text-lg font-semibold mb-4">Active Alerts</h3>
+                    <h3 className="text-lg font-semibold mb-4">{t.alertsTitle}</h3>
                     {weather.alert ? (
                     <Card className="border-yellow-500/50 bg-yellow-500/10">
                         <CardHeader className="flex flex-row items-center gap-4 space-y-0">
@@ -196,7 +201,7 @@ export default function WeatherPage() {
                         </CardContent>
                     </Card>
                     ) : (
-                        <p className="text-muted-foreground">No active alerts for your location.</p>
+                        <p className="text-muted-foreground">{t.noAlerts}</p>
                     )}
                 </div>
                 </div>

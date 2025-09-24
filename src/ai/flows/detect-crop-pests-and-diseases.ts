@@ -1,5 +1,3 @@
-// The AI flow for pest and disease detection.
-
 'use server';
 
 /**
@@ -19,6 +17,7 @@ const DetectCropPestsAndDiseasesInputSchema = z.object({
     .describe(
       "A photo of the affected crop, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
     ),
+  language: z.string().optional().describe('The language for the response. For example: en, hi, kn.'),
 });
 
 export type DetectCropPestsAndDiseasesInput = z.infer<typeof DetectCropPestsAndDiseasesInputSchema>;
@@ -46,6 +45,9 @@ const prompt = ai.definePrompt({
   input: {schema: DetectCropPestsAndDiseasesInputSchema},
   output: {schema: DetectCropPestsAndDiseasesOutputSchema},
   prompt: `You are an expert in identifying crop pests and diseases. Analyze the image of the affected crop and provide a diagnosis, a targeted solution, and a list of suitable fertilisers and medicines with their estimated prices.
+
+  The user's preferred language is: {{{language}}}. Please provide your entire response (pestOrDisease, diagnosis, solution, and the names in the fertiliserAndMedicine list) in this language. The price should remain in Indian Rupees (₹).
+
   Photo: {{media url=photoDataUri}}
   Based on the image, identify the pest or disease affecting the crop, provide a detailed diagnosis of the issue, suggest a solution to mitigate the damage, and list suitable fertilisers and medicines including their estimated prices.
   

@@ -1,9 +1,17 @@
+
+"use client";
+
 import { Mail, Phone } from "lucide-react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ContactForm } from "@/components/contact-form";
 import { Footer } from "@/components/layout/footer";
+import { useLanguage } from "@/context/language-context";
+import { getTranslation } from "@/lib/i18n";
 
 export default function ContactPage() {
+  const { language } = useLanguage();
+  const t = getTranslation(language);
+
   return (
     <div className="flex flex-col min-h-screen">
       <main className="flex-1">

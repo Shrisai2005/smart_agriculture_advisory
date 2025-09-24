@@ -1,6 +1,7 @@
+
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import { Bot, CircleUser, Send, Mic, Waves, Languages } from "lucide-react";
 import { provideCropAdviceViaChatbot } from "@/ai/flows/provide-crop-advice-via-chatbot";
 
@@ -25,13 +26,14 @@ import {
 } from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
+import { useLanguage } from "@/context/language-context";
+import { getTranslation, languages as i18nLanguages } from "@/lib/i18n";
 
 type Message = {
   role: "user" | "assistant";
   content: string;
 };
 
-// Extend window type for SpeechRecognition
 declare global {
   interface Window {
     SpeechRecognition: any;
@@ -39,26 +41,32 @@ declare global {
   }
 }
 
-const languages = [
-  { value: "en-IN", label: "English" },
-  { value: "hi-IN", label: "हिंदी (Hindi)" },
-  { value: "kn-IN", label: "ಕನ್ನಡ (Kannada)" },
+const speechLanguages = [
+    { value: "en-IN", label: "English" },
+    { value: "hi-IN", label: "हिंदी (Hindi)" },
+    { value: "kn-IN", label: "ಕನ್ನಡ (Kannada)" },
 ];
 
 export default function ChatbotPage() {
+  const { language } = useLanguage();
+  const t = getTranslation(language);
+
   const [messages, setMessages] = useState<Message[]>([
     {
       role: "assistant",
-      content:
-        "Hello! I am your smart crop advisor. How can I help you today? You can ask me about crop selection, soil health, or fertilizer usage.",
+      content: t.chatbotWelcome,
     },
   ]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
-  const [selectedLanguage, setSelectedLanguage] = useState("en-IN");
+  const [selectedLanguage, setSelectedLanguage] = useState(language);
   const recognitionRef = useRef<any | null>(null);
   const { toast } = useToast();
+
+  useEffect(() => {
+    setSelectedLanguage(language);
+  }, [language]);
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -83,7 +91,7 @@ export default function ChatbotPage() {
       console.error("Error getting advice:", error);
       const errorMessage: Message = {
         role: "assistant",
-        content: "Sorry, I encountered an error. Please try again.",
+        content: t.chatbotError,
       };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
@@ -111,7 +119,7 @@ export default function ChatbotPage() {
     }
 
     const recognition = new SpeechRecognition();
-    recognition.lang = selectedLanguage;
+    recognition.lang = selectedLanguage + '-IN'; // Match speech recognition lang format
     recognition.continuous = true;
     recognition.interimResults = true;
     recognitionRef.current = recognition;
@@ -150,23 +158,28 @@ export default function ChatbotPage() {
 
     recognition.start();
   };
+  
+  const getSpeechLanguage = (lang: string) => {
+    const speechLang = speechLanguages.find(l => l.value.startsWith(lang));
+    return speechLang ? speechLang.value : 'en-IN';
+  }
 
   return (
     <Card className="w-full max-w-3xl mx-auto h-[80vh] flex flex-col">
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Bot />
-          AI Crop Advisor
+          {t.chatbotTitle}
         </CardTitle>
-        <CardDescription>Select your preferred language to chat with the advisor.</CardDescription>
+        <CardDescription>{t.chatbotDescription}</CardDescription>
         <div className="flex items-center gap-2 pt-2">
             <Languages className="w-5 h-5 text-muted-foreground" />
-            <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
+            <Select value={selectedLanguage} onValueChange={(val) => setSelectedLanguage(val as "en" | "hi" | "kn")}>
             <SelectTrigger className="w-[180px]">
-                <SelectValue placeholder="Select language" />
+                <SelectValue placeholder={t.selectLanguage} />
             </SelectTrigger>
             <SelectContent>
-                {languages.map((lang) => (
+                {i18nLanguages.map((lang) => (
                 <SelectItem key={lang.value} value={lang.value}>
                     {lang.label}
                 </SelectItem>
@@ -241,7 +254,7 @@ export default function ChatbotPage() {
               value={input}
               onChange={(e) => setInput(e.target.value)}
               placeholder={
-                isRecording ? "Listening..." : "Type your message here..."
+                isRecording ? t.chatbotListening : t.chatbotInputPlaceholder
               }
               className="pr-20"
               disabled={isLoading}
@@ -268,7 +281,7 @@ export default function ChatbotPage() {
               disabled={!input.trim() || isLoading}
             >
               <Send className="h-5 w-5" />
-              <span className="sr-only">Send</span>
+              <span className="sr-only">{t.chatbotSend}</span>
             </Button>
           </div>
         </form>

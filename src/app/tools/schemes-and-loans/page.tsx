@@ -1,7 +1,10 @@
+
 "use client";
 
 import { useState } from "react";
 import { getGovernmentSchemes, GetGovernmentSchemesOutput } from "@/ai/flows/get-government-schemes";
+import { useLanguage } from "@/context/language-context";
+import { getTranslation } from "@/lib/i18n";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -26,6 +29,9 @@ type Program = {
 };
 
 export default function SchemesAndLoansPage() {
+  const { language } = useLanguage();
+  const t = getTranslation(language);
+
   const [cropName, setCropName] = useState("");
   const [results, setResults] = useState<GetGovernmentSchemesOutput>({ schemes: [], loans: [] });
   const [isLoading, setIsLoading] = useState(false);
@@ -38,7 +44,7 @@ export default function SchemesAndLoansPage() {
     setError(null);
     setHasSearched(true);
     try {
-      const result = await getGovernmentSchemes({ cropName: cropName.trim() });
+      const result = await getGovernmentSchemes({ cropName: cropName.trim(), language: language });
       setResults(result);
     } catch (err) {
       console.error("Error fetching schemes:", err);
@@ -65,7 +71,7 @@ export default function SchemesAndLoansPage() {
                 <AccordionContent>
                   <div className="space-y-4">
                     <div>
-                      <h4 className="font-semibold">Description</h4>
+                      <h4 className="font-semibold">{t.diagnosis}</h4>
                       <p className="text-sm text-muted-foreground">{program.description}</p>
                     </div>
                     <div>
@@ -75,7 +81,7 @@ export default function SchemesAndLoansPage() {
                     <div>
                       <Button asChild variant="link" className="p-0 h-auto">
                         <Link href={program.link} target="_blank" rel="noopener noreferrer">
-                          Learn More <LinkIcon className="ml-2 h-4 w-4" />
+                          {t.learnMore} <LinkIcon className="ml-2 h-4 w-4" />
                         </Link>
                       </Button>
                     </div>
@@ -85,7 +91,7 @@ export default function SchemesAndLoansPage() {
             ))}
           </Accordion>
         ) : (
-            <p className="text-muted-foreground text-sm">No {title.toLowerCase()} found for this search.</p>
+            <p className="text-muted-foreground text-sm">{t.noProgramsFound}</p>
         )}
     </div>
   )
@@ -94,9 +100,9 @@ export default function SchemesAndLoansPage() {
     <div className="max-w-4xl mx-auto">
       <Card>
         <CardHeader>
-          <CardTitle>Government Schemes & Loans</CardTitle>
+          <CardTitle>{t.schemesTitle}</CardTitle>
           <CardDescription>
-            Find agricultural schemes and loans from the Government of India. Enter a crop name to find relevant programs.
+            {t.schemesDescription}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -106,14 +112,14 @@ export default function SchemesAndLoansPage() {
               <Input
                 value={cropName}
                 onChange={(e) => setCropName(e.target.value)}
-                placeholder="Enter crop name (e.g., Rice, Wheat) or leave blank for general schemes"
+                placeholder={t.schemesCropPlaceholder}
                 className="pl-10"
                 disabled={isLoading}
               />
             </div>
             <Button type="submit" disabled={isLoading}>
               {isLoading ? <Loader2 className="h-5 w-5 animate-spin" /> : <Search className="h-5 w-5" />}
-              <span className="sr-only sm:not-sr-only sm:ml-2">Search</span>
+              <span className="sr-only sm:not-sr-only sm:ml-2">{t.search}</span>
             </Button>
           </form>
 
@@ -123,14 +129,14 @@ export default function SchemesAndLoansPage() {
             {isLoading && (
               <div className="flex flex-col items-center justify-center h-48 text-muted-foreground">
                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                <p className="mt-4">Searching for relevant programs...</p>
+                <p className="mt-4">{t.searchingPrograms}</p>
               </div>
             )}
 
             {!isLoading && error && (
               <Alert variant="destructive">
                 <Info className="h-4 w-4" />
-                <AlertTitle>Search Failed</AlertTitle>
+                <AlertTitle>{t.analysisFailed}</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
@@ -138,25 +144,25 @@ export default function SchemesAndLoansPage() {
             {!isLoading && !error && !hasSearched && (
                  <div className="flex flex-col items-center justify-center h-48 text-center text-muted-foreground">
                     <Landmark className="h-16 w-16" />
-                    <p className="mt-4">Find programs tailored to your needs.</p>
-                    <p className="text-sm">Enter a crop name above or search to see all major schemes and loans.</p>
+                    <p className="mt-4">{t.findPrograms}</p>
+                    <p className="text-sm">{t.enterCropToFind}</p>
                 </div>
             )}
 
             {!isLoading && !error && hasSearched && results.schemes.length === 0 && results.loans.length === 0 && (
                 <div className="flex flex-col items-center justify-center h-48 text-center text-muted-foreground">
                     <Banknote className="h-16 w-16" />
-                    <p className="mt-4 font-semibold">No programs found.</p>
-                    <p className="text-sm">Try a different crop or search without specifying a crop for general programs.</p>
+                    <p className="mt-4 font-semibold">{t.noProgramsFound}</p>
+                    <p className="text-sm">{t.tryDifferentCrop}</p>
                 </div>
             )}
 
 
             {!isLoading && !error && hasSearched && (results.schemes.length > 0 || results.loans.length > 0) && (
               <div className="space-y-8">
-                {renderProgramList(results.schemes, "Government Schemes", <HandHelping className="w-6 h-6 text-primary" />)}
+                {renderProgramList(results.schemes, t.govtSchemes, <HandHelping className="w-6 h-6 text-primary" />)}
                 {results.schemes.length > 0 && results.loans.length > 0 && <Separator />}
-                {renderProgramList(results.loans, "Government Loans", <PiggyBank className="w-6 h-6 text-primary" />)}
+                {renderProgramList(results.loans, t.govtLoans, <PiggyBank className="w-6 h-6 text-primary" />)}
               </div>
             )}
           </div>

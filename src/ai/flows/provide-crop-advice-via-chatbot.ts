@@ -12,7 +12,7 @@ import {z} from 'genkit';
 
 const ProvideCropAdviceViaChatbotInputSchema = z.object({
   query: z.string().describe('The user query for crop advice, which can be text or voice input.'),
-  language: z.string().optional().describe('The language of the user query. Optional.'),
+  language: z.string().optional().describe('The language of the user query. For example: en, hi, kn.'),
 });
 export type ProvideCropAdviceViaChatbotInput = z.infer<typeof ProvideCropAdviceViaChatbotInputSchema>;
 
@@ -31,10 +31,12 @@ const prompt = ai.definePrompt({
   output: {schema: ProvideCropAdviceViaChatbotOutputSchema},
   prompt: `You are a multilingual AI chatbot providing real-time crop advice, guidance on soil health, and optimized fertilizer usage to farmers.
 
-  Respond to the following query in the same language as the query, unless otherwise specified:
-  {{query}}
+  Respond to the following query in the same language as the query, unless otherwise specified.
   
-  Consider the farmer's language: {{{language}}}
+  The user's preferred language is: {{{language}}}. Please provide your entire response in this language.
+  
+  Query:
+  "{{query}}"
   
   Provide specific and actionable advice based on the query.
   `,

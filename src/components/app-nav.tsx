@@ -1,3 +1,4 @@
+
 "use client";
 
 import Link from "next/link";
@@ -19,55 +20,59 @@ import {
   Contact,
   Banknote,
 } from "lucide-react";
-
-const mainNav = [
-  {
-    href: "/",
-    label: "Home",
-    icon: Home,
-  },
-  {
-    href: "/contact",
-    label: "Contact",
-    icon: Contact,
-  },
-];
-
-const toolNav = [
-  {
-    href: "/tools/chatbot",
-    label: "AI Chatbot",
-    icon: Bot,
-  },
-  {
-    href: "/tools/soil-health",
-    label: "Crop Advisor",
-    icon: Leaf,
-  },
-  {
-    href: "/tools/pest-detection",
-    label: "Pest Detection",
-    icon: Bug,
-  },
-  {
-    href: "/tools/weather",
-    label: "Weather Alerts",
-    icon: Cloud,
-  },
-  {
-    href: "/tools/market-prices",
-    label: "Market Prices",
-    icon: LineChart,
-  },
-  {
-    href: "/tools/schemes-and-loans",
-    label: "Schemes & Loans",
-    icon: Banknote,
-  },
-];
+import { useLanguage } from "@/context/language-context";
+import { getTranslation } from "@/lib/i18n";
 
 export function AppNav() {
   const pathname = usePathname();
+  const { language } = useLanguage();
+  const t = getTranslation(language);
+
+  const mainNav = [
+    {
+      href: "/",
+      label: t.home,
+      icon: Home,
+    },
+    {
+      href: "/contact",
+      label: t.contact,
+      icon: Contact,
+    },
+  ];
+  
+  const toolNav = [
+    {
+      href: "/tools/chatbot",
+      label: t.aiChatbot,
+      icon: Bot,
+    },
+    {
+      href: "/tools/soil-health",
+      label: t.cropAdvisor,
+      icon: Leaf,
+    },
+    {
+      href: "/tools/pest-detection",
+      label: t.pestDetection,
+      icon: Bug,
+    },
+    {
+      href: "/tools/weather",
+      label: t.weatherAlerts,
+      icon: Cloud,
+    },
+    {
+      href: "/tools/market-prices",
+      label: t.marketPrices,
+      icon: LineChart,
+    },
+    {
+      href: "/tools/schemes-and-loans",
+      label: t.schemesAndLoans,
+      icon: Banknote,
+    },
+  ];
 
   return (
     <div className="flex flex-col gap-2">
@@ -91,7 +96,7 @@ export function AppNav() {
       </SidebarGroup>
 
       <SidebarGroup>
-        <SidebarGroupLabel>Tools</SidebarGroupLabel>
+        <SidebarGroupLabel>{t.tools}</SidebarGroupLabel>
         <SidebarMenu>
           {toolNav.map((item) => (
             <SidebarMenuItem key={item.href}>

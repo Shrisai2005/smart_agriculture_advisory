@@ -1,3 +1,6 @@
+
+"use client";
+
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
@@ -21,34 +24,38 @@ import {
 } from "lucide-react";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Footer } from "@/components/layout/footer";
+import { useLanguage } from "@/context/language-context";
+import { getTranslation } from "@/lib/i18n";
 
 export default function Home() {
+  const { language } = useLanguage();
+  const t = getTranslation(language);
   const heroImage = PlaceHolderImages.find((img) => img.id === "hero-background");
 
   const featureCards = [
     {
       icon: Bot,
-      title: "Multilingual AI Chatbot",
+      title: t.aiChatbot,
       description: "Get real-time crop advice and soil health guidance in your local language through text or voice.",
     },
     {
       icon: Leaf,
-      title: "Crop Advisor",
+      title: t.cropAdvisor,
       description: "Receive personalized recommendations for soil health and crop management to boost your yield.",
     },
     {
       icon: Bug,
-      title: "AI Pest Detection",
+      title: t.pestDetection,
       description: "Upload an image of an affected crop to quickly identify pests and diseases and get solutions.",
     },
     {
       icon: Cloud,
-      title: "Localized Weather Alerts",
+      title: t.weatherAlerts,
       description: "Stay ahead of adverse weather with real-time, location-specific forecasts and alerts.",
     },
     {
       icon: LineChart,
-      title: "Market Price Tracker",
+      title: t.marketPrices,
       description: "Access up-to-date market prices to sell your produce at the best possible time and price.",
     },
     {
@@ -109,14 +116,14 @@ export default function Home() {
           <div className="absolute inset-0 bg-black/50" />
           <div className="relative z-10 max-w-4xl px-4">
             <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight text-shadow">
-              Empowering Small Farmers with Smart Crop Advisory
+              {t.heroTitle}
             </h1>
             <p className="mt-4 text-lg md:text-xl max-w-2xl mx-auto text-shadow-sm">
-              Bridging the technology gap for India's small and marginal farmers with AI-powered, localized, and accessible agricultural solutions.
+              {t.heroSubtitle}
             </p>
             <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
               <Link href="#solution">
-                Explore the Solution <ArrowRight className="ml-2 h-5 w-5" />
+                {t.exploreSolution} <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
             </Button>
           </div>

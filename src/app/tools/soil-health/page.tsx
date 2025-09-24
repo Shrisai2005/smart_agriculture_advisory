@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -8,6 +9,8 @@ import {
   generateSoilRecommendations,
   GenerateSoilRecommendationsOutput,
 } from "@/ai/flows/generate-soil-recommendations";
+import { useLanguage } from "@/context/language-context";
+import { getTranslation } from "@/lib/i18n";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -51,6 +54,9 @@ const formSchema = z.object({
 });
 
 export default function SoilHealthPage() {
+  const { language } = useLanguage();
+  const t = getTranslation(language);
+
   const [result, setResult] = useState<GenerateSoilRecommendationsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
@@ -73,13 +79,13 @@ export default function SoilHealthPage() {
     setIsLoading(true);
     setResult(null);
     try {
-      const result = await generateSoilRecommendations(values);
+      const result = await generateSoilRecommendations({...values, language});
       setResult(result);
     } catch (error) {
       console.error("Error generating recommendations:", error);
       toast({
         variant: "destructive",
-        title: "Analysis Failed",
+        title: t.analysisFailed,
         description: "Failed to generate recommendations. Please try again.",
       });
     } finally {
@@ -91,10 +97,9 @@ export default function SoilHealthPage() {
     <div className="grid gap-8 md:grid-cols-2 max-w-6xl mx-auto">
       <Card>
         <CardHeader>
-          <CardTitle>Crop Advisor</CardTitle>
+          <CardTitle>{t.cropAdvisorTitle}</CardTitle>
           <CardDescription>
-            Fill in your farm's details to get personalized crop and soil health
-            recommendations.
+            {t.cropAdvisorDescription}
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -106,10 +111,10 @@ export default function SoilHealthPage() {
                   name="soilType"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Soil Type</FormLabel>
+                      <FormLabel>{t.soilType}</FormLabel>
                       <FormControl>
                         <Input
-                          placeholder="e.g., Sandy Loam, Clay"
+                          placeholder={t.soilTypePlaceholder}
                           {...field}
                         />
                       </FormControl>
@@ -122,9 +127,9 @@ export default function SoilHealthPage() {
                   name="location"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Location</FormLabel>
+                      <FormLabel>{t.location}</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Punjab, India" {...field} />
+                        <Input placeholder={t.locationPlaceholder} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -137,7 +142,7 @@ export default function SoilHealthPage() {
                 name="soilPh"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Soil pH</FormLabel>
+                    <FormLabel>{t.soilPh}</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.1" {...field} />
                     </FormControl>
@@ -152,9 +157,9 @@ export default function SoilHealthPage() {
                   name="nitrogen"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Nitrogen (N)</FormLabel>
+                      <FormLabel>{t.nitrogen}</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="kg/ha" {...field} />
+                        <Input type="number" placeholder={t.npkUnit} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -165,9 +170,9 @@ export default function SoilHealthPage() {
                   name="phosphorus"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Phosphorus (P)</FormLabel>
+                      <FormLabel>{t.phosphorus}</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="kg/ha" {...field} />
+                        <Input type="number" placeholder={t.npkUnit} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -178,9 +183,9 @@ export default function SoilHealthPage() {
                   name="potassium"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel>Potassium (K)</FormLabel>
+                      <FormLabel>{t.potassium}</FormLabel>
                       <FormControl>
-                        <Input type="number" placeholder="kg/ha" {...field} />
+                        <Input type="number" placeholder={t.npkUnit} {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -193,9 +198,9 @@ export default function SoilHealthPage() {
                 name="cropsDesired"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Desired Crops to Grow</FormLabel>
+                    <FormLabel>{t.desiredCrops}</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Cotton, Rice" {...field} />
+                      <Input placeholder={t.desiredCropsPlaceholder} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -206,9 +211,9 @@ export default function SoilHealthPage() {
                 name="previousCrop"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Previous Crop</FormLabel>
+                    <FormLabel>{t.previousCrop}</FormLabel>
                     <FormControl>
-                      <Input placeholder="e.g., Wheat, Fallow" {...field} />
+                      <Input placeholder={t.previousCropPlaceholder} {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -218,10 +223,10 @@ export default function SoilHealthPage() {
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Generating Report...
+                    {t.generatingReport}
                   </>
                 ) : (
-                  "Get Final Recommendations"
+                  t.getRecommendations
                 )}
               </Button>
             </form>
@@ -231,23 +236,23 @@ export default function SoilHealthPage() {
 
       <Card className="flex flex-col">
         <CardHeader>
-          <CardTitle>AI-Powered Recommendations</CardTitle>
+          <CardTitle>{t.recommendationsTitle}</CardTitle>
           <CardDescription>
-            Your personalized soil improvement plan will appear here.
+            {t.recommendationsDescription}
           </CardDescription>
         </CardHeader>
         <CardContent className="flex-1">
           {isLoading && (
             <div className="flex flex-col items-center justify-center h-full text-muted-foreground">
               <Loader2 className="h-12 w-12 animate-spin text-primary" />
-              <p className="mt-4">Analyzing your soil data...</p>
+              <p className="mt-4">{t.analyzingSoil}</p>
             </div>
           )}
           {!isLoading && !result && (
             <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
               <Leaf className="h-16 w-16" />
-              <p className="mt-4">Your report is waiting.</p>
-              <p className="text-sm">Fill out the form to get started.</p>
+              <p className="mt-4">{t.reportWaiting}</p>
+              <p className="text-sm">{t.fillFormPrompt}</p>
             </div>
           )}
           {result && (
@@ -255,15 +260,15 @@ export default function SoilHealthPage() {
               <div>
                 <h3 className="text-lg font-semibold flex items-center gap-2 mb-2">
                   <TestTube className="h-5 w-5 text-primary" />
-                  Current Conditions Analysis
+                  {t.currentConditions}
                 </h3>
                 <div className="rounded-md border">
                   <Table>
                     <TableHeader>
                       <TableRow>
-                        <TableHead>Parameter</TableHead>
-                        <TableHead>Value</TableHead>
-                        <TableHead>Status</TableHead>
+                        <TableHead>{t.parameter}</TableHead>
+                        <TableHead>{t.value}</TableHead>
+                        <TableHead>{t.status}</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>

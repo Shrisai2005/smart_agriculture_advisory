@@ -17,6 +17,8 @@ import {
   ResponsiveContainer,
   Legend,
 } from "recharts";
+import { useLanguage } from "@/context/language-context";
+import { getTranslation } from "@/lib/i18n";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -43,6 +45,9 @@ type CombinedPricePoint = {
 };
 
 export default function MarketPricesPage() {
+  const { language } = useLanguage();
+  const t = getTranslation(language);
+
   const [cropName, setCropName] = useState("Wheat");
   const [location, setLocation] = useState("Punjab");
   const [result, setResult] = useState<GetMarketPriceAnalysisOutput | null>(
@@ -66,6 +71,7 @@ export default function MarketPricesPage() {
       const analysisResult = await getMarketPriceAnalysis({
         cropName,
         location,
+        language,
       });
       setResult(analysisResult);
 
@@ -93,11 +99,11 @@ export default function MarketPricesPage() {
 
   const chartConfig = {
     previous: {
-      label: "Previous Price",
+      label: t.previousPrice,
       color: "hsl(var(--chart-1))",
     },
     predicted: {
-      label: "Predicted Price",
+      label: t.predictedPrice,
       color: "hsl(var(--chart-2))",
     },
   };
@@ -106,10 +112,9 @@ export default function MarketPricesPage() {
     <div className="max-w-6xl mx-auto">
       <Card>
         <CardHeader>
-          <CardTitle>AI Market Price Analysis</CardTitle>
+          <CardTitle>{t.marketAnalysisTitle}</CardTitle>
           <CardDescription>
-            Enter a crop and location to get AI-powered market analysis,
-            including historical trends and future price predictions.
+            {t.marketAnalysisDescription}
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-6">
@@ -120,13 +125,13 @@ export default function MarketPricesPage() {
             <Input
               value={cropName}
               onChange={(e) => setCropName(e.target.value)}
-              placeholder="Enter crop name..."
+              placeholder={t.cropNamePlaceholder}
               disabled={isLoading}
             />
             <Input
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="Enter location (e.g., Punjab)..."
+              placeholder={t.locationPlaceholderMarket}
               disabled={isLoading}
             />
             <Button
@@ -137,12 +142,12 @@ export default function MarketPricesPage() {
               {isLoading ? (
                 <>
                   <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  Analyzing...
+                  {t.analyzing}...
                 </>
               ) : (
                 <>
                   <Search className="mr-2 h-4 w-4" />
-                  Get Analysis
+                  {t.getAnalysis}
                 </>
               )}
             </Button>
@@ -154,14 +159,14 @@ export default function MarketPricesPage() {
             {isLoading && (
               <div className="flex flex-col items-center justify-center h-64 text-muted-foreground">
                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
-                <p className="mt-4">AI is analyzing market data...</p>
+                <p className="mt-4">{t.analyzingMarket}</p>
               </div>
             )}
 
             {!isLoading && error && (
               <Alert variant="destructive">
                 <BrainCircuit className="h-4 w-4" />
-                <AlertTitle>Analysis Failed</AlertTitle>
+                <AlertTitle>{t.analysisFailed}</AlertTitle>
                 <AlertDescription>{error}</AlertDescription>
               </Alert>
             )}
@@ -169,9 +174,9 @@ export default function MarketPricesPage() {
             {!isLoading && !error && !hasSearched && (
               <div className="flex flex-col items-center justify-center h-64 text-center text-muted-foreground">
                 <LineChartIcon className="h-16 w-16" />
-                <p className="mt-4 font-semibold">Ready for market insights?</p>
+                <p className="mt-4 font-semibold">{t.readyForInsights}</p>
                 <p className="text-sm">
-                  Enter a crop and location to generate your report.
+                  {t.enterCropLocation}
                 </p>
               </div>
             )}
@@ -179,7 +184,7 @@ export default function MarketPricesPage() {
               <div className="space-y-8">
                 <div>
                     <h3 className="text-xl font-semibold mb-4 text-center">
-                        Price Trend for {cropName} in {location}
+                        {t.priceTrendFor.replace('{cropName}', cropName).replace('{location}', location)}
                     </h3>
                     <ChartContainer config={chartConfig} className="h-[400px] w-full">
                         <ResponsiveContainer>
@@ -200,8 +205,8 @@ export default function MarketPricesPage() {
                                 content={<ChartTooltipContent
                                     formatter={(value, name) => (
                                         <div className="flex flex-col">
-                                            <span className="text-sm font-semibold">{name === 'previous' ? 'Price' : 'Predicted'}</span>
-                                            <span className="text-sm">₹{value.toLocaleString()} / quintal</span>
+                                            <span className="text-sm font-semibold">{name === 'previous' ? t.previousPrice : t.predictedPrice}</span>
+                                            <span className="text-sm">{t.pricePerQuintal.replace('{value}', value.toLocaleString())}</span>
                                         </div>
                                     )}
                                     labelFormatter={(label) => format(parseISO(label), "eeee, MMM d")}
@@ -214,7 +219,7 @@ export default function MarketPricesPage() {
                             stroke="var(--color-previous)"
                             strokeWidth={2}
                             dot={true}
-                            name="Previous Price"
+                            name={t.previousPrice}
                             />
                             <Line
                             dataKey="predicted"
@@ -223,7 +228,7 @@ export default function MarketPricesPage() {
                             strokeWidth={2}
                             strokeDasharray="5 5"
                             dot={true}
-                            name="Predicted Price"
+                            name={t.predictedPrice}
                             />
                         </LineChart>
                         </ResponsiveContainer>
@@ -233,7 +238,7 @@ export default function MarketPricesPage() {
                 <div>
                      <h3 className="text-xl font-semibold mb-2 flex items-center gap-2">
                         <BrainCircuit className="h-5 w-5 text-primary" />
-                        AI Market Analysis & Advice
+                        {t.aiAnalysisAdvice}
                     </h3>
                     <div className="prose prose-sm max-w-none text-card-foreground">
                          {result.analysis.split('\n').filter(line => line.trim()).map((line, index) => {
