@@ -27,7 +27,10 @@ const DetectCropPestsAndDiseasesOutputSchema = z.object({
   pestOrDisease: z.string().describe('The identified pest or disease affecting the crop.'),
   diagnosis: z.string().describe('A detailed diagnosis of what is wrong with the plant.'),
   solution: z.string().describe('A targeted solution to mitigate the crop damage.'),
-  fertiliserAndMedicine: z.string().describe('A list of suitable fertilisers and medicines to treat the detected issue, including estimated prices.'),
+  fertiliserAndMedicine: z.array(z.object({
+    name: z.string().describe('The name of the suitable fertiliser or medicine.'),
+    price: z.string().describe('The estimated price of the product (e.g., "₹500 - ₹700 per kg").')
+  })).describe('A list of suitable fertilisers and medicines to treat the detected issue, sorted from lower to higher estimated price.'),
 });
 
 export type DetectCropPestsAndDiseasesOutput = z.infer<typeof DetectCropPestsAndDiseasesOutputSchema>;
@@ -45,13 +48,9 @@ const prompt = ai.definePrompt({
   prompt: `You are an expert in identifying crop pests and diseases. Analyze the image of the affected crop and provide a diagnosis, a targeted solution, and a list of suitable fertilisers and medicines with their estimated prices.
   Photo: {{media url=photoDataUri}}
   Based on the image, identify the pest or disease affecting the crop, provide a detailed diagnosis of the issue, suggest a solution to mitigate the damage, and list suitable fertilisers and medicines including their estimated prices.
-  Respond using the following JSON format:
-  {
-    "pestOrDisease": "Identified pest or disease",
-    "diagnosis": "Detailed diagnosis of the issue.",
-    "solution": "Targeted solution to mitigate the crop damage.",
-    "fertiliserAndMedicine": "List of suitable fertilisers and medicines with estimated prices."
-  }`,
+  
+  Please provide the fertiliser and medicine recommendations as a JSON array of objects, where each object has a 'name' and a 'price'. The list should be sorted by estimated price from lowest to highest.
+  `,
 });
 
 const detectCropPestsAndDiseasesFlow = ai.defineFlow(

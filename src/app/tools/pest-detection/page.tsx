@@ -17,12 +17,21 @@ import { Loader2, Bug, Upload, FlaskConical, AlertTriangle, FileHeart, ShieldChe
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Separator } from "@/components/ui/separator";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+
 
 type DetectionResult = {
   pestOrDisease: string;
   diagnosis: string;
   solution: string;
-  fertiliserAndMedicine: string;
+  fertiliserAndMedicine: { name: string; price: string }[];
 };
 
 export default function PestDetectionPage() {
@@ -194,8 +203,23 @@ export default function PestDetectionPage() {
                   <ShieldCheck className="h-5 w-5 text-primary" />
                   Suitable Fertiliser & Medicine
                 </h3>
-                <div className="prose prose-sm max-w-none mt-2">
-                  <p>{result.fertiliserAndMedicine}</p>
+                <div className="prose prose-sm max-w-none mt-2 rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Product</TableHead>
+                        <TableHead className="text-right">Estimated Price</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {result.fertiliserAndMedicine.map((item, index) => (
+                        <TableRow key={index}>
+                          <TableCell className="font-medium">{item.name}</TableCell>
+                          <TableCell className="text-right">{item.price}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
                 </div>
               </div>
             </div>
