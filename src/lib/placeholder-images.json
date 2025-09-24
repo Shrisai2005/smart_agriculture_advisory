@@ -32,9 +32,9 @@
     },
     {
       "id": "weather-background",
-      "description": "Beautiful clouds in the sky, representing weather.",
-      "imageUrl": "https://images.unsplash.com/photo-1499956827185-0d63ee48a979?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxjbG91ZHklMjBza3l8ZW58MHx8fHwxNzU4NjQyODU3fDA&ixlib=rb-4.1.0&q=80&w=1080",
-      "imageHint": "cloudy sky"
+      "description": "A dramatic sky with sun breaking through clouds over a field, representing changing weather.",
+      "imageUrl": "https://images.unsplash.com/photo-1607266341258-72b22a275a96?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx3ZWF0aGVyJTIwZmllbGR8ZW58MHx8fHwxNzU5Mjc0MTEyfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "weather field"
     }
   ]
 }
