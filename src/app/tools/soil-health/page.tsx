@@ -5,6 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { generateSoilRecommendations } from "@/ai/flows/generate-soil-recommendations";
+import { getSoilAndCropSuggestions } from "@/ai/flows/get-soil-and-crop-suggestions";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -24,8 +25,8 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { Loader2, Leaf } from "lucide-react";
+import { Loader2, Leaf, Sparkles } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
 
 const formSchema = z.object({
   soilType: z.string().min(2, "Soil type is required."),
@@ -39,6 +40,8 @@ const formSchema = z.object({
 export default function SoilHealthPage() {
   const [recommendations, setRecommendations] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isSuggesting, setIsSuggesting] = useState(false);
+  const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -51,6 +54,39 @@ export default function SoilHealthPage() {
       cropsDesired: "",
     },
   });
+
+  const handleGetSuggestions = async () => {
+    const { soilType, location } = form.getValues();
+    if (!soilType || !location) {
+      toast({
+        variant: "destructive",
+        title: "Missing Information",
+        description: "Please fill in Soil Type and Location first.",
+      });
+      return;
+    }
+    setIsSuggesting(true);
+    try {
+      const suggestions = await getSoilAndCropSuggestions({ soilType, location });
+      form.setValue("soilPh", suggestions.soilPh);
+      form.setValue("organicMatterContent", suggestions.organicMatterContent);
+      form.setValue("cropsDesired", suggestions.cropsDesired);
+      toast({
+        title: "Suggestions Loaded",
+        description: "AI-powered suggestions have been filled into the form.",
+      });
+    } catch (error) {
+      console.error("Error getting suggestions:", error);
+      toast({
+        variant: "destructive",
+        title: "Error",
+        description: "Could not fetch suggestions. Please try again.",
+      });
+    } finally {
+      setIsSuggesting(false);
+    }
+  };
+
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -78,19 +114,58 @@ export default function SoilHealthPage() {
         <CardContent>
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
-              <FormField
-                control={form.control}
-                name="soilType"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Soil Type</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Sandy Loam, Clay" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <FormField
+                  control={form.control}
+                  name="soilType"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Soil Type</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Sandy Loam, Clay" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                <FormField
+                  control={form.control}
+                  name="location"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Location</FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g., Punjab, India" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+               <div className="relative my-6">
+                <div className="absolute inset-0 flex items-center">
+                  <span className="w-full border-t" />
+                </div>
+                <div className="relative flex justify-center">
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleGetSuggestions}
+                    disabled={isSuggesting}
+                    className="text-sm bg-background px-4"
+                  >
+                    {isSuggesting ? (
+                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    ) : (
+                      <Sparkles className="mr-2 h-4 w-4 text-accent" />
+                    )}
+                    Get AI Suggestions
+                  </Button>
+                </div>
+              </div>
+
+
               <FormField
                 control={form.control}
                 name="soilPh"
@@ -119,32 +194,6 @@ export default function SoilHealthPage() {
               />
               <FormField
                 control={form.control}
-                name="previousCrop"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Previous Crop</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Wheat, Fallow" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="location"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Location</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., Punjab, India" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
                 name="cropsDesired"
                 render={({ field }) => (
                   <FormItem>
@@ -156,14 +205,27 @@ export default function SoilHealthPage() {
                   </FormItem>
                 )}
               />
+               <FormField
+                control={form.control}
+                name="previousCrop"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Previous Crop</FormLabel>
+                    <FormControl>
+                      <Input placeholder="e.g., Wheat, Fallow" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
               <Button type="submit" disabled={isLoading} className="w-full">
                 {isLoading ? (
                   <>
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Generating...
+                    Generating Report...
                   </>
                 ) : (
-                  "Get Recommendations"
+                  "Get Final Recommendations"
                 )}
               </Button>
             </form>
