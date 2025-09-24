@@ -1,3 +1,4 @@
+
 'use server';
 
 /**
@@ -37,10 +38,10 @@ const CurrentConditionsSchema = z.object({
 
 const GenerateSoilRecommendationsOutputSchema = z.object({
   currentConditions: z.array(CurrentConditionsSchema).describe("An analysis of the current soil conditions provided by the user."),
-  recommendations: z
-    .string()
+  suitableCrops: z
+    .array(z.string())
     .describe(
-      'AI-generated recommendations for soil health and nutrient management, formatted in Markdown.'
+      'A list of crops that are suitable to grow with the given soil and climate parameters.'
     ),
 });
 
@@ -58,9 +59,9 @@ const prompt = ai.definePrompt({
   name: 'generateSoilRecommendationsPrompt',
   input: {schema: GenerateSoilRecommendationsInputSchema},
   output: {schema: GenerateSoilRecommendationsOutputSchema},
-  prompt: `You are an expert agricultural advisor. Based on the following soil conditions and farmer's intentions, provide a structured analysis and detailed recommendations for improving soil health and nutrient management to optimize crop yields.
+  prompt: `You are an expert agricultural advisor. Based on the following soil conditions and farmer's intentions, provide a structured analysis and a list of suitable crops.
 
-The user's preferred language is: {{{language}}}. Please provide your entire response (the 'parameter' and 'status' fields in 'currentConditions', and the entire 'recommendations' string) in this language. Numerical values should remain as-is.
+The user's preferred language is: {{{language}}}. Please provide your entire response (the 'parameter' and 'status' fields in 'currentConditions', and the crop names in 'suitableCrops') in this language. Numerical values should remain as-is.
 
 Use the following information as your knowledge base for optimal crop conditions:
 
@@ -113,13 +114,7 @@ Crops Desired: {{{cropsDesired}}}
 
 1.  **Analyze Current Conditions**: First, create a summary of the user's provided data for the 'currentConditions' field. For each parameter (Soil Type, Soil pH, N, P, K etc.), provide its value and a brief 'status' analysis (e.g., 'Optimal', 'Low', 'Slightly Acidic'). Use the general NPK levels as a guide for status. Translate the parameter names and status into the user's language.
 
-2.  **Generate Recommendations**: Then, for the 'recommendations' field, provide detailed recommendations as a Markdown string in the user's language. This should include:
-    *   An overall summary of the soil's state.
-    *   Specific advice on amending the soil pH if it is outside the optimal range for the desired crops (e.g., using lime to raise pH or sulfur to lower it).
-    *   Recommendations for improving nutrient content, including specific NPK adjustments.
-    *   Crop-specific advice.
-
-Provide practical and actionable advice for the farmer in well-structured markdown format for the 'recommendations' section.`,
+2.  **Generate Suitable Crop List**: Then, for the 'suitableCrops' field, provide a list of crops that would grow well given the user's soil parameters (pH, NPK levels) and location. Consider the desired crops but also suggest other viable options from the knowledge base. Translate the crop names into the user's language.`,
 });
 
 const generateSoilRecommendationsFlow = ai.defineFlow(

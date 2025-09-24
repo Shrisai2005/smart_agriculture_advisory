@@ -30,7 +30,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Loader2, Leaf, TestTube } from "lucide-react";
+import { Loader2, Leaf, TestTube, Sprout } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   Table,
@@ -284,27 +284,18 @@ export default function SoilHealthPage() {
                 </div>
               </div>
               <Separator/>
-              <div className="prose prose-sm max-w-none text-card-foreground">
-                {result.recommendations.split("\n").map((line, index) => {
-                  if (line.startsWith("###")) {
-                    return (
-                      <h3
-                        key={index}
-                        className="font-bold text-lg mt-4 mb-2"
-                      >
-                        {line.replace("###", "").trim()}
-                      </h3>
-                    );
-                  }
-                  if (line.startsWith("**")) {
-                    return (
-                      <p key={index} className="font-semibold my-1">
-                        {line.replace(/\*\*/g, "")}
-                      </p>
-                    );
-                  }
-                  return <p key={index}>{line}</p>;
-                })}
+              <div>
+                <h3 className="text-lg font-semibold flex items-center gap-2 mb-2">
+                    <Sprout className="h-5 w-5 text-primary" />
+                    Suitable Crops to Grow
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                    {result.suitableCrops.map((crop, index) => (
+                        <div key={index} className="bg-primary/10 text-primary font-medium px-3 py-1 rounded-full text-sm">
+                            {crop}
+                        </div>
+                    ))}
+                </div>
               </div>
             </div>
           )}
