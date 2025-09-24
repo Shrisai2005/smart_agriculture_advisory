@@ -4,7 +4,10 @@ import { useState } from "react";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { generateSoilRecommendations } from "@/ai/flows/generate-soil-recommendations";
+import {
+  generateSoilRecommendations,
+  GenerateSoilRecommendationsOutput,
+} from "@/ai/flows/generate-soil-recommendations";
 import { getSoilAndCropSuggestions } from "@/ai/flows/get-soil-and-crop-suggestions";
 
 import { Button } from "@/components/ui/button";
@@ -25,20 +28,31 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Loader2, Leaf, Sparkles } from "lucide-react";
+import { Loader2, Leaf, Sparkles, TestTube } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
+import { Separator } from "@/components/ui/separator";
 
 const formSchema = z.object({
   soilType: z.string().min(2, "Soil type is required."),
   soilPh: z.coerce.number().min(0).max(14, "pH must be between 0 and 14."),
-  organicMatterContent: z.string().min(1, "Organic matter content is required."),
+  organicMatterContent: z
+    .string()
+    .min(1, "Organic matter content is required."),
   previousCrop: z.string().min(2, "Previous crop is required."),
   location: z.string().min(2, "Location is required."),
   cropsDesired: z.string().min(2, "Desired crops are required."),
 });
 
 export default function SoilHealthPage() {
-  const [recommendations, setRecommendations] = useState("");
+  const [result, setResult] = useState<GenerateSoilRecommendationsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isSuggesting, setIsSuggesting] = useState(false);
   const { toast } = useToast();
@@ -67,7 +81,10 @@ export default function SoilHealthPage() {
     }
     setIsSuggesting(true);
     try {
-      const suggestions = await getSoilAndCropSuggestions({ soilType, location });
+      const suggestions = await getSoilAndCropSuggestions({
+        soilType,
+        location,
+      });
       form.setValue("soilPh", suggestions.soilPh);
       form.setValue("organicMatterContent", suggestions.organicMatterContent);
       form.setValue("cropsDesired", suggestions.cropsDesired);
@@ -87,16 +104,19 @@ export default function SoilHealthPage() {
     }
   };
 
-
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    setRecommendations("");
+    setResult(null);
     try {
       const result = await generateSoilRecommendations(values);
-      setRecommendations(result.recommendations);
+      setResult(result);
     } catch (error) {
       console.error("Error generating recommendations:", error);
-      setRecommendations("Failed to generate recommendations. Please try again.");
+      toast({
+        variant: "destructive",
+        title: "Analysis Failed",
+        description: "Failed to generate recommendations. Please try again.",
+      });
     } finally {
       setIsLoading(false);
     }
@@ -108,7 +128,8 @@ export default function SoilHealthPage() {
         <CardHeader>
           <CardTitle>Soil Health Advisor</CardTitle>
           <CardDescription>
-            Fill in your farm's details to get personalized soil health recommendations.
+            Fill in your farm's details to get personalized soil health
+            recommendations.
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -122,7 +143,10 @@ export default function SoilHealthPage() {
                     <FormItem>
                       <FormLabel>Soil Type</FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g., Sandy Loam, Clay" {...field} />
+                        <Input
+                          placeholder="e.g., Sandy Loam, Clay"
+                          {...field}
+                        />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
@@ -143,7 +167,7 @@ export default function SoilHealthPage() {
                 />
               </div>
 
-               <div className="relative my-6">
+              <div className="relative my-6">
                 <div className="absolute inset-0 flex items-center">
                   <span className="w-full border-t" />
                 </div>
@@ -164,7 +188,6 @@ export default function SoilHealthPage() {
                   </Button>
                 </div>
               </div>
-
 
               <FormField
                 control={form.control}
@@ -205,7 +228,7 @@ export default function SoilHealthPage() {
                   </FormItem>
                 )}
               />
-               <FormField
+              <FormField
                 control={form.control}
                 name="previousCrop"
                 render={({ field }) => (
@@ -247,24 +270,64 @@ export default function SoilHealthPage() {
               <p className="mt-4">Analyzing your soil data...</p>
             </div>
           )}
-          {!isLoading && !recommendations && (
+          {!isLoading && !result && (
             <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
-                <Leaf className="h-16 w-16" />
-                <p className="mt-4">Your report is waiting.</p>
-                <p className="text-sm">Fill out the form to get started.</p>
+              <Leaf className="h-16 w-16" />
+              <p className="mt-4">Your report is waiting.</p>
+              <p className="text-sm">Fill out the form to get started.</p>
             </div>
           )}
-          {recommendations && (
-            <div className="prose prose-sm max-w-none text-card-foreground">
-                {recommendations.split('\n').map((line, index) => {
-                    if (line.startsWith('###')) {
-                        return <h3 key={index} className="font-bold text-lg mt-4 mb-2">{line.replace('###', '').trim()}</h3>
-                    }
-                    if (line.startsWith('**')) {
-                        return <p key={index} className="font-semibold my-1">{line.replace(/\*\*/g, '')}</p>
-                    }
-                    return <p key={index}>{line}</p>
+          {result && (
+            <div className="space-y-6">
+              <div>
+                <h3 className="text-lg font-semibold flex items-center gap-2 mb-2">
+                  <TestTube className="h-5 w-5 text-primary" />
+                  Current Conditions Analysis
+                </h3>
+                <div className="rounded-md border">
+                  <Table>
+                    <TableHeader>
+                      <TableRow>
+                        <TableHead>Parameter</TableHead>
+                        <TableHead>Value</TableHead>
+                        <TableHead>Status</TableHead>
+                      </TableRow>
+                    </TableHeader>
+                    <TableBody>
+                      {result.currentConditions.map((condition) => (
+                        <TableRow key={condition.parameter}>
+                          <TableCell className="font-medium">{condition.parameter}</TableCell>
+                          <TableCell>{condition.value}</TableCell>
+                          <TableCell>{condition.status}</TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </div>
+              </div>
+              <Separator/>
+              <div className="prose prose-sm max-w-none text-card-foreground">
+                {result.recommendations.split("\n").map((line, index) => {
+                  if (line.startsWith("###")) {
+                    return (
+                      <h3
+                        key={index}
+                        className="font-bold text-lg mt-4 mb-2"
+                      >
+                        {line.replace("###", "").trim()}
+                      </h3>
+                    );
+                  }
+                  if (line.startsWith("**")) {
+                    return (
+                      <p key={index} className="font-semibold my-1">
+                        {line.replace(/\*\*/g, "")}
+                      </p>
+                    );
+                  }
+                  return <p key={index}>{line}</p>;
                 })}
+              </div>
             </div>
           )}
         </CardContent>

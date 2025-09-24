@@ -29,11 +29,18 @@ export type GenerateSoilRecommendationsInput = z.infer<
   typeof GenerateSoilRecommendationsInputSchema
 >;
 
+const CurrentConditionsSchema = z.object({
+    parameter: z.string().describe("The name of the soil parameter (e.g., 'Soil pH', 'Organic Matter')."),
+    value: z.string().describe("The current value of the parameter."),
+    status: z.string().describe("A brief analysis of the parameter's status (e.g., 'Optimal', 'Slightly Acidic', 'Low').")
+});
+
 const GenerateSoilRecommendationsOutputSchema = z.object({
+  currentConditions: z.array(CurrentConditionsSchema).describe("An analysis of the current soil conditions provided by the user."),
   recommendations: z
     .string()
     .describe(
-      'AI-generated recommendations for soil health and nutrient management.'
+      'AI-generated recommendations for soil health and nutrient management, formatted in Markdown.'
     ),
 });
 
@@ -51,7 +58,7 @@ const prompt = ai.definePrompt({
   name: 'generateSoilRecommendationsPrompt',
   input: {schema: GenerateSoilRecommendationsInputSchema},
   output: {schema: GenerateSoilRecommendationsOutputSchema},
-  prompt: `You are an expert agricultural advisor. Based on the following soil conditions and farmer's intentions, provide detailed recommendations for improving soil health and nutrient management to optimize crop yields.
+  prompt: `You are an expert agricultural advisor. Based on the following soil conditions and farmer's intentions, provide a structured analysis and detailed recommendations for improving soil health and nutrient management to optimize crop yields.
 
 Use the following information as your knowledge base for optimal crop conditions:
 
@@ -93,8 +100,17 @@ Previous Crop: {{{previousCrop}}}
 Location: {{{location}}}
 Crops Desired: {{{cropsDesired}}}
 
-Consider the user's desired crops and their optimal pH ranges. If the current soil pH is outside the optimal range for the desired crops, provide specific recommendations on how to amend the soil (e.g., using lime to raise pH or sulfur to lower it).
-Also, consider factors like nutrient deficiencies based on the previous crop, pH imbalances, organic matter enhancement, and crop-specific needs. Provide practical and actionable advice for the farmer in well-structured markdown format.`,
+**Your Task:**
+
+1.  **Analyze Current Conditions**: First, create a summary of the user's provided data for the 'currentConditions' field. For each parameter (Soil Type, Soil pH, Organic Matter, etc.), provide its value and a brief 'status' analysis (e.g., 'Optimal', 'Low', 'Slightly Acidic').
+
+2.  **Generate Recommendations**: Then, for the 'recommendations' field, provide detailed recommendations as a Markdown string. This should include:
+    *   An overall summary of the soil's state.
+    *   Specific advice on amending the soil pH if it is outside the optimal range for the desired crops (e.g., using lime to raise pH or sulfur to lower it).
+    *   Recommendations for improving organic matter and nutrient content.
+    *   Crop-specific advice.
+
+Provide practical and actionable advice for the farmer in well-structured markdown format for the 'recommendations' section.`,
 });
 
 const generateSoilRecommendationsFlow = ai.defineFlow(
