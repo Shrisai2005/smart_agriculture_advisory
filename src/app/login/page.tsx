@@ -2,6 +2,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import {
   Card,
   CardContent,
@@ -16,36 +17,42 @@ import { Logo } from "@/components/icons";
 import Link from "next/link";
 import { Loader2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
+import { useAuth } from "@/context/auth-context";
 
 export default function LoginPage() {
   const [name, setName] = useState("");
   const [phone, setPhone] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const { toast } = useToast();
+  const { login } = useAuth();
+  const router = useRouter();
 
-  const handleLogin = (e: React.FormEvent) => {
+  const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
 
-    // Placeholder for authentication logic
-    console.log("Logging in with:", { name, phone });
+    // This is a placeholder for real authentication
+    await new Promise(resolve => setTimeout(resolve, 1000));
+    
+    login({ name, phone });
 
-    setTimeout(() => {
-      setIsLoading(false);
-      toast({
-        title: "Login Successful",
-        description: `Welcome back, ${name}!`,
-      });
-      // Here you would typically redirect the user
-      // e.g., router.push('/');
-    }, 1500);
+    toast({
+      title: "Login Successful",
+      description: `Welcome, ${name}!`,
+    });
+    
+    // The redirect will be handled by the layout now
+    // router.push("/"); 
+
+    // We can set loading to false, but the component will unmount on redirect anyway
+    // setIsLoading(false);
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40">
+    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
       <Card className="w-full max-w-sm">
         <CardHeader className="text-center">
-          <Link href="/" className="mb-4 inline-block">
+          <Link href="/" className="mb-4 inline-block pointer-events-none">
             <Logo />
           </Link>
           <CardTitle className="text-2xl">Welcome</CardTitle>
