@@ -1,3 +1,4 @@
+
 "use client";
 
 import { useState } from "react";
@@ -235,26 +236,18 @@ export default function MarketPricesPage() {
                         AI Market Analysis & Advice
                     </h3>
                     <div className="prose prose-sm max-w-none text-card-foreground">
-                         {result.analysis.split("\n").map((line, index) => {
-                            if (line.startsWith("###")) {
-                                return (
-                                <h3 key={index} className="font-bold text-lg mt-4 mb-2">
-                                    {line.replace("###", "").trim()}
-                                </h3>
-                                );
+                         {result.analysis.split('\n').filter(line => line.trim()).map((line, index) => {
+                            if (line.startsWith('###')) {
+                              return <h4 key={index} className="font-bold text-lg mt-4 mb-2">{line.replace('###', '').trim()}</h4>;
                             }
-                            if (line.startsWith("**")) {
-                                return (
-                                <p key={index} className="font-semibold my-1">
-                                    {line.replace(/\*\*/g, "")}
-                                </p>
-                                );
+                            if (line.startsWith('**')) {
+                                return <p key={index} className="font-semibold my-1">{line.replace(/\*\*/g, '')}</p>;
                             }
-                            if (line.startsWith("- ")) {
-                                return <p key={index} className="ml-4">{line}</p>
+                            if (line.startsWith('- ')) {
+                              return <li key={index} className="ml-4 list-disc">{line.substring(2)}</li>;
                             }
                             return <p key={index}>{line}</p>;
-                        })}
+                          })}
                     </div>
                 </div>
               </div>
