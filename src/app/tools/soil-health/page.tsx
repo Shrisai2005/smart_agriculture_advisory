@@ -42,6 +42,9 @@ import { Separator } from "@/components/ui/separator";
 const formSchema = z.object({
   soilType: z.string().min(2, "Soil type is required."),
   soilPh: z.coerce.number().min(0).max(14, "pH must be between 0 and 14."),
+  nitrogen: z.coerce.number().min(0, "Nitrogen value must be positive."),
+  phosphorus: z.coerce.number().min(0, "Phosphorus value must be positive."),
+  potassium: z.coerce.number().min(0, "Potassium value must be positive."),
   previousCrop: z.string().min(2, "Previous crop is required."),
   location: z.string().min(2, "Location is required."),
   cropsDesired: z.string().min(2, "Desired crops are required."),
@@ -57,6 +60,9 @@ export default function SoilHealthPage() {
     defaultValues: {
       soilType: "",
       soilPh: 7.0,
+      nitrogen: 280,
+      phosphorus: 25,
+      potassium: 150,
       previousCrop: "",
       location: "",
       cropsDesired: "",
@@ -139,6 +145,49 @@ export default function SoilHealthPage() {
                   </FormItem>
                 )}
               />
+
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                 <FormField
+                  control={form.control}
+                  name="nitrogen"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Nitrogen (N)</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="kg/ha" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="phosphorus"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Phosphorus (P)</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="kg/ha" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                 <FormField
+                  control={form.control}
+                  name="potassium"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel>Potassium (K)</FormLabel>
+                      <FormControl>
+                        <Input type="number" placeholder="kg/ha" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
               <FormField
                 control={form.control}
                 name="cropsDesired"

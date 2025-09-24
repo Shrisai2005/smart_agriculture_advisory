@@ -15,6 +15,9 @@ import {z} from 'genkit';
 const GenerateSoilRecommendationsInputSchema = z.object({
   soilType: z.string().describe('The type of soil on the farm.'),
   soilPh: z.number().describe('The pH level of the soil.'),
+  nitrogen: z.number().describe('The Nitrogen (N) content of the soil in kg/ha.'),
+  phosphorus: z.number().describe('The Phosphorus (P) content of the soil in kg/ha.'),
+  potassium: z.number().describe('The Potassium (K) content of the soil in kg/ha.'),
   previousCrop: z.string().describe('The most recent crop grown on the land.'),
   location: z.string().describe('The geographical location of the farm.'),
   cropsDesired: z
@@ -27,7 +30,7 @@ export type GenerateSoilRecommendationsInput = z.infer<
 >;
 
 const CurrentConditionsSchema = z.object({
-    parameter: z.string().describe("The name of the soil parameter (e.g., 'Soil pH', 'Organic Matter')."),
+    parameter: z.string().describe("The name of the soil parameter (e.g., 'Soil pH', 'Nitrogen (N)')."),
     value: z.string().describe("The current value of the parameter."),
     status: z.string().describe("A brief analysis of the parameter's status (e.g., 'Optimal', 'Slightly Acidic', 'Low').")
 });
@@ -81,6 +84,11 @@ Use the following information as your knowledge base for optimal crop conditions
 - Sunflower: 6.5 - 8.5
 - Groundnut: 6.0 - 6.5
 
+**General NPK Levels (kg/ha):**
+- Nitrogen (N): Low (<280), Medium (280-560), High (>560)
+- Phosphorus (P): Low (<10), Medium (10-25), High (>25)
+- Potassium (K): Low (<110), Medium (110-280), High (>280)
+
 **Common Soil Types and Typical pH:**
 - Sandy Soil: 5.5 - 6.5 (usually acidic)
 - Loamy Soil: 6.0 - 7.0 (neutral to slightly acidic)
@@ -92,18 +100,21 @@ Use the following information as your knowledge base for optimal crop conditions
 **User's Farm Data:**
 Soil Type: {{{soilType}}}
 Soil pH: {{{soilPh}}}
+Nitrogen (N): {{{nitrogen}}} kg/ha
+Phosphorus (P): {{{phosphorus}}} kg/ha
+Potassium (K): {{{potassium}}} kg/ha
 Previous Crop: {{{previousCrop}}}
 Location: {{{location}}}
 Crops Desired: {{{cropsDesired}}}
 
 **Your Task:**
 
-1.  **Analyze Current Conditions**: First, create a summary of the user's provided data for the 'currentConditions' field. For each parameter (Soil Type, Soil pH, etc.), provide its value and a brief 'status' analysis (e.g., 'Optimal', 'Low', 'Slightly Acidic').
+1.  **Analyze Current Conditions**: First, create a summary of the user's provided data for the 'currentConditions' field. For each parameter (Soil Type, Soil pH, N, P, K etc.), provide its value and a brief 'status' analysis (e.g., 'Optimal', 'Low', 'Slightly Acidic'). Use the general NPK levels as a guide for status.
 
 2.  **Generate Recommendations**: Then, for the 'recommendations' field, provide detailed recommendations as a Markdown string. This should include:
     *   An overall summary of the soil's state.
     *   Specific advice on amending the soil pH if it is outside the optimal range for the desired crops (e.g., using lime to raise pH or sulfur to lower it).
-    *   Recommendations for improving nutrient content.
+    *   Recommendations for improving nutrient content, including specific NPK adjustments.
     *   Crop-specific advice.
 
 Provide practical and actionable advice for the farmer in well-structured markdown format for the 'recommendations' section.`,
