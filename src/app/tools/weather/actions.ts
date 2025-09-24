@@ -8,7 +8,7 @@ type WeatherInput = {
 };
 
 // A simplified mapping, you might want to expand this based on the full list of codes
-const mapWeatherCodeToIcon = (code: number, pod: 'd' | 'n'): "Sun" | "CloudSun" | "Cloud" | "CloudRain" => {
+const mapWeatherCodeToIcon = (code: number, pod: 'd' | 'n' | 'i' = 'd'): "Sun" | "CloudSun" | "Cloud" | "CloudRain" => {
     if (code >= 200 && code < 300) return "CloudRain"; // Thunderstorm
     if (code >= 300 && code < 400) return "CloudRain"; // Drizzle
     if (code >= 500 && code < 600) return "CloudRain"; // Rain
@@ -41,58 +41,56 @@ export async function getWeather(input: WeatherInput) {
         }
         const { lat, lon } = geocodeData[0];
 
-        // 2. Fetch weather data using lat/lon
-        const currentWeatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
-        const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
-        const alertsUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${lat}&lon=${lon}&exclude=current,minutely,hourly,daily&appid=${apiKey}`;
+        // 2. Fetch weather data using lat/lon for current, hourly, daily and alerts
+        const weatherUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${lat}&lon=${lon}&exclude=minutely&appid=${apiKey}&units=metric`;
+        
+        const weatherRes = await fetch(weatherUrl);
 
-        const [currentRes, forecastRes, alertsRes] = await Promise.all([
-            fetch(currentWeatherUrl),
-            fetch(forecastUrl),
-            fetch(alertsUrl),
-        ]);
-
-        if (!currentRes.ok || !forecastRes.ok) {
-             console.error('Weather API response not OK', { current: currentRes.status, forecast: forecastRes.status });
+        if (!weatherRes.ok) {
+             console.error('Weather API response not OK', { status: weatherRes.status });
              
-             if (currentRes.status === 401 || forecastRes.status === 401) {
+             if (weatherRes.status === 401) {
                 return { error: "Authentication failed. Please check your OpenWeatherMap API key and that your plan supports the requested endpoints." };
              }
-            throw new Error(`Failed to fetch weather data. Statuses: Current=${currentRes.status}, Forecast=${forecastRes.status}`);
+            throw new Error(`Failed to fetch weather data. Status: ${weatherRes.status}`);
         }
         
-        // Alerts API can sometimes return 404 if there are no alerts, which is fine.
-        if (!alertsRes.ok && alertsRes.status !== 404) {
-            console.error('Alerts API response not OK', { alerts: alertsRes.status});
-            // We can choose to fail gracefully here and just not show alerts
-        }
-
-        const currentData = await currentRes.json();
-        const forecastData = await forecastRes.json();
-        const alertsData = alertsRes.ok ? await alertsRes.json() : { alerts: [] };
+        const weatherData = await weatherRes.json();
         
-        const hourlyForecasts = forecastData.list
-            .slice(0, 8) // Next 24 hours (8 * 3-hour intervals)
+        const currentData = weatherData.current;
+        const hourlyForecasts = weatherData.hourly
+            .slice(1, 25) // Next 24 hours
             .map((item: any) => ({
                 time: format(new Date(item.dt * 1000), 'ha'), // Format time like '5PM'
-                temp: Math.round(item.main.temp),
-                icon: mapWeatherCodeToIcon(item.weather[0].id, item.weather[0].icon.slice(-1)),
+                temp: Math.round(item.temp),
+                icon: mapWeatherCodeToIcon(item.weather[0].id, 'd'), // always day for hourly
+                condition: item.weather[0].main,
+            }));
+            
+        const dailyForecasts = weatherData.daily
+            .slice(1, 6) // Next 5 days
+            .map((item: any) => ({
+                day: format(new Date(item.dt * 1000), 'EEE'), // Format date like 'Mon'
+                temp_max: Math.round(item.temp.max),
+                temp_min: Math.round(item.temp.min),
+                icon: mapWeatherCodeToIcon(item.weather[0].id, 'i'), // 'i' for icon, no day/night distinction needed
                 condition: item.weather[0].main,
             }));
 
         // Get the alert if it exists
-        const activeAlert = alertsData.alerts && alertsData.alerts.length > 0 
-            ? { title: alertsData.alerts[0].event, description: alertsData.alerts[0].description }
+        const activeAlert = weatherData.alerts && weatherData.alerts.length > 0 
+            ? { title: weatherData.alerts[0].event, description: weatherData.alerts[0].description }
             : null;
 
         return {
-            location: `${currentData.name}, ${currentData.sys.country}`,
-            temp: Math.round(currentData.main.temp),
+            location: `${geocodeData[0].name}, ${geocodeData[0].country}`,
+            temp: Math.round(currentData.temp),
             condition: currentData.weather[0].main,
             icon: mapWeatherCodeToIcon(currentData.weather[0].id, currentData.weather[0].icon.slice(-1)),
-            wind: Math.round(currentData.wind.speed * 3.6), // m/s to km/h
-            humidity: currentData.main.humidity,
+            wind: Math.round(currentData.wind_speed * 3.6), // m/s to km/h
+            humidity: currentData.humidity,
             forecast: hourlyForecasts,
+            dailyForecast: dailyForecasts,
             alert: activeAlert,
         };
 

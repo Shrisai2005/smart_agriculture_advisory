@@ -1,8 +1,9 @@
+
 "use client";
 
 import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Sun, Cloud, CloudRain, CloudSun, Wind, Loader2, Clock, AlertTriangle, Search } from "lucide-react";
+import { Sun, Cloud, CloudRain, CloudSun, Wind, Loader2, Clock, AlertTriangle, Search, CalendarDays, Thermometer } from "lucide-react";
 import { getWeather } from "./actions";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
@@ -17,6 +18,7 @@ type WeatherData = {
   wind: number;
   humidity: number;
   forecast: { time: string; temp: number; icon: "Sun" | "CloudSun" | "Cloud" | "CloudRain", condition: string }[];
+  dailyForecast: { day: string; temp_max: number; temp_min: number, icon: "Sun" | "CloudSun" | "Cloud" | "CloudRain", condition: string }[];
   alert: { title: string; description: string } | null;
 };
 
@@ -150,13 +152,38 @@ export default function WeatherPage() {
                 </ScrollArea>
               </div>
 
+              {/* 5-Day Forecast */}
+              <div>
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2"><CalendarDays className="w-5 h-5" /> 5-Day Forecast</h3>
+                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
+                    {weather.dailyForecast.map((item) => {
+                        const ForecastIcon = iconMap[item.icon];
+                        const isRain = item.icon === 'CloudRain';
+                        return (
+                        <Card key={item.day} className={`flex flex-col items-center p-4 text-center ${isRain ? 'bg-blue-500/10 border-blue-500/50' : ''}`}>
+                            <p className="font-bold text-lg">{item.day}</p>
+                            <ForecastIcon className={`w-12 h-12 my-3 ${isRain ? 'text-blue-500' : 'text-primary'}`} />
+                            <p className="text-sm text-muted-foreground mb-2">{item.condition}</p>
+                            <div className="flex items-center gap-2 font-medium">
+                                <Thermometer className="w-4 h-4 text-red-500" />
+                                <span>{item.temp_max}°</span>
+                                <Thermometer className="w-4 h-4 text-blue-500" />
+                                <span>{item.temp_min}°</span>
+                            </div>
+                        </Card>
+                        )
+                    })}
+                </div>
+              </div>
+
+
               {/* Alerts */}
               <div>
                 <h3 className="text-lg font-semibold mb-4">Active Alerts</h3>
                 {weather.alert ? (
                   <Card className="border-yellow-500/50 bg-yellow-500/10">
                     <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                      <Wind className="w-6 h-6 text-yellow-600" />
+                      <AlertTriangle className="w-6 h-6 text-yellow-600" />
                       <CardTitle className="text-yellow-800">{weather.alert.title}</CardTitle>
                     </CardHeader>
                     <CardContent>
