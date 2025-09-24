@@ -98,7 +98,7 @@ export default function MarketPricesPage() {
     },
     predicted: {
       label: "Predicted Price",
-      color: "hsl(var(--chart-2))",
+      color: "hsl(var(--destructive))",
     },
   };
 
@@ -196,7 +196,7 @@ export default function MarketPricesPage() {
                              tickFormatter={(value) => `₹${value}`}
                              width={80}
                             />
-                            <Tooltip
+                            <ChartTooltip
                                 content={<ChartTooltipContent
                                     formatter={(value, name) => (
                                         <div className="flex flex-col">
