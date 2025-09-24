@@ -98,7 +98,7 @@ export default function MarketPricesPage() {
     },
     predicted: {
       label: "Predicted Price",
-      color: "hsl(var(--destructive))",
+      color: "hsl(var(--chart-2))",
     },
   };
 
