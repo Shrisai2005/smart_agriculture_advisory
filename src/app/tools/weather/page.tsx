@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Sun, Cloud, CloudRain, CloudSun, Wind, Loader2, Clock } from "lucide-react";
+import { Sun, Cloud, CloudRain, CloudSun, Wind, Loader2, Clock, AlertTriangle } from "lucide-react";
 import { getWeather } from "./actions";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
+import { Alert, AlertTitle } from "@/components/ui/alert";
 
 type WeatherData = {
   location: string;
@@ -43,7 +44,7 @@ export default function WeatherPage() {
           setWeather(data as WeatherData);
         }
       } catch (e) {
-        setError("Failed to fetch weather data. Please ensure your API key is correct.");
+        setError("Failed to fetch weather data. An unexpected error occurred.");
         console.error(e);
       } finally {
         setLoading(false);
@@ -70,15 +71,11 @@ export default function WeatherPage() {
             </div>
           )}
           {error && (
-             <Card className="border-destructive/50 bg-destructive/10">
-                <CardHeader className="flex flex-row items-center gap-4 space-y-0">
-                    <Wind className="w-6 h-6 text-destructive"/>
-                    <CardTitle className="text-destructive">Error</CardTitle>
-                </CardHeader>
-                <CardContent>
-                    <p className="text-destructive/90">{error}</p>
-                </CardContent>
-             </Card>
+             <Alert variant="destructive">
+                <AlertTriangle className="h-4 w-4" />
+                <AlertTitle>Error</AlertTitle>
+                <p>{error}</p>
+             </Alert>
           )}
           {weather && !loading && !error && (
             <>
@@ -99,7 +96,7 @@ export default function WeatherPage() {
 
               {/* Hourly Forecast */}
               <div>
-                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2"><Clock className="w-5 h-5" /> Hourly Forecast (Next 24 hours)</h3>
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2"><Clock className="w-5 h-5" /> Hourly Forecast (Next 48 hours)</h3>
                 <ScrollArea className="w-full whitespace-nowrap">
                     <div className="flex w-max space-x-4 pb-4">
                     {weather.forecast.map((item) => {

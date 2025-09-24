@@ -27,7 +27,7 @@ export async function getWeather(input: WeatherInput) {
     }
 
     const currentWeatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${input.lat}&lon=${input.lon}&appid=${apiKey}&units=metric`;
-    const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${input.lat}&lon=${input.lon}&appid=${apiKey}&units=metric`;
+    const forecastUrl = `https://pro.openweathermap.org/data/2.5/forecast/hourly?lat=${input.lat}&lon=${input.lon}&appid=${apiKey}&units=metric`;
     const alertsUrl = `https://api.openweathermap.org/data/2.5/onecall?lat=${input.lat}&lon=${input.lon}&exclude=current,minutely,hourly,daily&appid=${apiKey}`;
 
     try {
@@ -37,21 +37,30 @@ export async function getWeather(input: WeatherInput) {
             fetch(alertsUrl),
         ]);
 
-        if (!currentRes.ok || !forecastRes.ok || !alertsRes.ok) {
-            console.error('Weather API response not OK', { current: currentRes.status, forecast: forecastRes.status, alerts: alertsRes.status });
-            throw new Error('Failed to fetch weather data from one or more endpoints.');
+        if (!currentRes.ok) {
+             console.error('Weather API response not OK', { current: currentRes.status, forecast: forecastRes.status, alerts: alertsRes.status });
+            throw new Error(`Failed to fetch current weather data. Status: ${currentRes.status}`);
         }
+        if (!forecastRes.ok) {
+            console.error('Weather API response not OK', { current: currentRes.status, forecast: forecastRes.status, alerts: alertsRes.status });
+            throw new Error(`Failed to fetch forecast data. Status: ${forecastRes.status}`);
+        }
+        if (!alertsRes.ok) {
+            console.error('Weather API response not OK', { current: currentRes.status, forecast: forecastRes.status, alerts: alertsRes.status });
+            throw new Error(`Failed to fetch alerts data. Status: ${alertsRes.status}`);
+        }
+
 
         const currentData = await currentRes.json();
         const forecastData = await forecastRes.json();
         const alertsData = await alertsRes.json();
         
         const hourlyForecasts = forecastData.list
-            .slice(0, 8) // Next 24 hours (8 * 3-hour intervals)
+            .slice(0, 48) // Next 48 hours
             .map((item: any) => ({
                 time: format(new Date(item.dt * 1000), 'ha'), // Format time like '5PM'
                 temp: Math.round(item.main.temp),
-                icon: mapWeatherCodeToIcon(item.weather[0].id, item.sys.pod),
+                icon: mapWeatherCodeToIcon(item.weather[0].id, item.weather[0].icon.slice(-1)),
                 condition: item.weather[0].main,
             }));
 
@@ -64,7 +73,7 @@ export async function getWeather(input: WeatherInput) {
             location: `${currentData.name}, ${currentData.sys.country}`,
             temp: Math.round(currentData.main.temp),
             condition: currentData.weather[0].main,
-            icon: mapWeatherCodeToIcon(currentData.weather[0].id, currentData.sys.pod),
+            icon: mapWeatherCodeToIcon(currentData.weather[0].id, currentData.weather[0].icon.slice(-1)),
             wind: Math.round(currentData.wind.speed * 3.6), // m/s to km/h
             humidity: currentData.main.humidity,
             forecast: hourlyForecasts,
@@ -73,6 +82,9 @@ export async function getWeather(input: WeatherInput) {
 
     } catch (error) {
         console.error("Error fetching weather data:", error);
-        throw new Error("Could not retrieve weather information.");
+        if (error instanceof Error) {
+            return { error: error.message };
+        }
+        return { error: "Could not retrieve weather information." };
     }
 }
