@@ -53,6 +53,39 @@ const prompt = ai.definePrompt({
   output: {schema: GenerateSoilRecommendationsOutputSchema},
   prompt: `You are an expert agricultural advisor. Based on the following soil conditions and farmer's intentions, provide detailed recommendations for improving soil health and nutrient management to optimize crop yields.
 
+Use the following information as your knowledge base for optimal crop conditions:
+
+**Crops and their Optimal Soil pH Ranges:**
+- Rice: 4.0 - 6.0
+- Wheat: 6.0 - 7.5
+- Maize (Corn): 6.0 - 7.5
+- Barley: 5.0 - 6.5
+- Oats: 5.0 - 7.5
+- Soybean: 6.5 - 7.5
+- Sugarcane: 5.5 - 8.0
+- Potato: 4.8 - 5.5
+- Tomato: 6.5 - 7.5
+- Banana: 5.5 - 6.5
+- Guava: 4.5 - 8.2
+- Grapes: 5.5 - 6.5
+- Cotton: 5.0 - 7.5
+- Peas: 6.0 - 7.5
+- Cauliflower: 5.5 - 6.5
+- Carrot: 6.0 - 7.0
+- Chillies: 6.5 - 7.5
+- Onion: 5.5 - 6.5
+- Sunflower: 6.5 - 8.5
+- Groundnut: 6.0 - 6.5
+
+**Common Soil Types and Typical pH:**
+- Sandy Soil: 5.5 - 6.5 (usually acidic)
+- Loamy Soil: 6.0 - 7.0 (neutral to slightly acidic)
+- Clay Soil: 6.5 - 7.5 (neutral to slightly alkaline)
+- Peaty Soil: 4.5 - 5.5 (acidic)
+- Chalky Soil: 7.5 - 8.5 (alkaline)
+- Silty Soil: 6.0 - 7.0 (neutral)
+
+**User's Farm Data:**
 Soil Type: {{{soilType}}}
 Soil pH: {{{soilPh}}}
 Organic Matter Content: {{{organicMatterContent}}}
@@ -60,7 +93,8 @@ Previous Crop: {{{previousCrop}}}
 Location: {{{location}}}
 Crops Desired: {{{cropsDesired}}}
 
-Consider factors like nutrient deficiencies, pH imbalances, organic matter enhancement, and crop-specific needs. Provide practical and actionable advice for the farmer.`,
+Consider the user's desired crops and their optimal pH ranges. If the current soil pH is outside the optimal range for the desired crops, provide specific recommendations on how to amend the soil (e.g., using lime to raise pH or sulfur to lower it).
+Also, consider factors like nutrient deficiencies based on the previous crop, pH imbalances, organic matter enhancement, and crop-specific needs. Provide practical and actionable advice for the farmer in well-structured markdown format.`,
 });
 
 const generateSoilRecommendationsFlow = ai.defineFlow(
