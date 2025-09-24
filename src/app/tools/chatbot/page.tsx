@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { Bot, CircleUser, Send, Mic, CornerDownLeft } from "lucide-react";
+import { useState, useRef } from "react";
+import { Bot, CircleUser, Send, Mic, CornerDownLeft, Waves } from "lucide-react";
 import { provideCropAdviceViaChatbot } from "@/ai/flows/provide-crop-advice-via-chatbot";
 
 import { Button } from "@/components/ui/button";
@@ -16,11 +16,20 @@ import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
 import { cn } from "@/lib/utils";
+import { useToast } from "@/hooks/use-toast";
 
 type Message = {
   role: "user" | "assistant";
   content: string;
 };
+
+// Extend window type for SpeechRecognition
+declare global {
+  interface Window {
+    SpeechRecognition: any;
+    webkitSpeechRecognition: any;
+  }
+}
 
 export default function ChatbotPage() {
   const [messages, setMessages] = useState<Message[]>([
@@ -32,6 +41,9 @@ export default function ChatbotPage() {
   ]);
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isRecording, setIsRecording] = useState(false);
+  const recognitionRef = useRef<any | null>(null);
+  const { toast } = useToast();
 
   const handleSendMessage = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -59,6 +71,57 @@ export default function ChatbotPage() {
     } finally {
       setIsLoading(false);
     }
+  };
+
+  const handleMicClick = () => {
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+
+    if (!SpeechRecognition) {
+      toast({
+        variant: "destructive",
+        title: "Unsupported Browser",
+        description: "Voice recognition is not supported by your browser.",
+      });
+      return;
+    }
+    
+    if (isRecording) {
+      recognitionRef.current?.stop();
+      setIsRecording(false);
+      return;
+    }
+    
+    recognitionRef.current = new SpeechRecognition();
+    recognitionRef.current.continuous = true;
+    recognitionRef.current.interimResults = true;
+    
+    recognitionRef.current.onstart = () => {
+      setIsRecording(true);
+    };
+
+    recognitionRef.current.onend = () => {
+      setIsRecording(false);
+    };
+
+    recognitionRef.current.onerror = (event: any) => {
+      console.error("Speech recognition error:", event.error);
+      setIsRecording(false);
+       toast({
+        variant: "destructive",
+        title: "Voice Error",
+        description: "Could not start voice recognition. Please check microphone permissions.",
+      });
+    };
+
+    recognitionRef.current.onresult = (event: any) => {
+      const transcript = Array.from(event.results)
+        .map((result: any) => result[0])
+        .map((result) => result.transcript)
+        .join("");
+      setInput(transcript);
+    };
+
+    recognitionRef.current.start();
   };
 
   return (
@@ -128,7 +191,7 @@ export default function ChatbotPage() {
             <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Type your message here..."
+              placeholder={isRecording ? "Listening..." : "Type your message here..."}
               className="pr-20"
               disabled={isLoading}
             />
@@ -137,9 +200,10 @@ export default function ChatbotPage() {
               size="icon"
               variant="ghost"
               className="absolute right-9 top-1/2 -translate-y-1/2"
+              onClick={handleMicClick}
               disabled={isLoading}
             >
-              <Mic className="h-5 w-5" />
+              {isRecording ? <Waves className="h-5 w-5 text-destructive" /> : <Mic className="h-5 w-5" />}
               <span className="sr-only">Use microphone</span>
             </Button>
             <Button
