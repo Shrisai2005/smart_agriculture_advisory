@@ -22,7 +22,7 @@ type DetectionResult = {
   pestOrDisease: string;
   diagnosis: string;
   solution: string;
-  pesticides: string;
+  fertiliserAndMedicine: string;
 };
 
 export default function PestDetectionPage() {
@@ -192,10 +192,10 @@ export default function PestDetectionPage() {
               <div>
                 <h3 className="text-lg font-semibold flex items-center gap-2">
                   <ShieldCheck className="h-5 w-5 text-primary" />
-                  Suitable Pesticides
+                  Suitable Fertiliser & Medicine
                 </h3>
                 <div className="prose prose-sm max-w-none mt-2">
-                  <p>{result.pesticides}</p>
+                  <p>{result.fertiliserAndMedicine}</p>
                 </div>
               </div>
             </div>
