@@ -1,0 +1,12 @@
+
+{
+    "welcome": "Welcome",
+    "loginPrompt": "Enter your details to access your account.",
+    "language": "Language",
+    "selectLanguage": "Select Language",
+    "fullName": "Full Name",
+    "namePlaceholder": "Your Name",
+    "phoneNumber": "Phone Number",
+    "login": "Login",
+    "pleaseWait": "Please wait"
+}

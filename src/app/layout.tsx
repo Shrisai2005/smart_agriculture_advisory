@@ -29,6 +29,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { AuthProvider, useAuth } from "@/context/auth-context";
+import { LanguageProvider } from "@/context/language-context";
 import { useEffect } from "react";
 
 // export const metadata: Metadata = {
@@ -133,7 +134,9 @@ export default function RootLayout({
       </head>
       <body className={cn("min-h-screen bg-background font-body antialiased")}>
         <AuthProvider>
+          <LanguageProvider>
             <AppLayout>{children}</AppLayout>
+          </LanguageProvider>
         </AuthProvider>
         <Toaster />
       </body>
