@@ -8,7 +8,6 @@ import {
   generateSoilRecommendations,
   GenerateSoilRecommendationsOutput,
 } from "@/ai/flows/generate-soil-recommendations";
-import { getSoilAndCropSuggestions } from "@/ai/flows/get-soil-and-crop-suggestions";
 
 import { Button } from "@/components/ui/button";
 import {
@@ -28,7 +27,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Loader2, Leaf, Sparkles, TestTube } from "lucide-react";
+import { Loader2, Leaf, TestTube } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   Table,
@@ -43,9 +42,6 @@ import { Separator } from "@/components/ui/separator";
 const formSchema = z.object({
   soilType: z.string().min(2, "Soil type is required."),
   soilPh: z.coerce.number().min(0).max(14, "pH must be between 0 and 14."),
-  organicMatterContent: z
-    .string()
-    .min(1, "Organic matter content is required."),
   previousCrop: z.string().min(2, "Previous crop is required."),
   location: z.string().min(2, "Location is required."),
   cropsDesired: z.string().min(2, "Desired crops are required."),
@@ -54,7 +50,6 @@ const formSchema = z.object({
 export default function SoilHealthPage() {
   const [result, setResult] = useState<GenerateSoilRecommendationsOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
-  const [isSuggesting, setIsSuggesting] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -62,47 +57,11 @@ export default function SoilHealthPage() {
     defaultValues: {
       soilType: "",
       soilPh: 7.0,
-      organicMatterContent: "",
       previousCrop: "",
       location: "",
       cropsDesired: "",
     },
   });
-
-  const handleGetSuggestions = async () => {
-    const { soilType, location } = form.getValues();
-    if (!soilType || !location) {
-      toast({
-        variant: "destructive",
-        title: "Missing Information",
-        description: "Please fill in Soil Type and Location first.",
-      });
-      return;
-    }
-    setIsSuggesting(true);
-    try {
-      const suggestions = await getSoilAndCropSuggestions({
-        soilType,
-        location,
-      });
-      form.setValue("soilPh", suggestions.soilPh);
-      form.setValue("organicMatterContent", suggestions.organicMatterContent);
-      form.setValue("cropsDesired", suggestions.cropsDesired);
-      toast({
-        title: "Suggestions Loaded",
-        description: "AI-powered suggestions have been filled into the form.",
-      });
-    } catch (error) {
-      console.error("Error getting suggestions:", error);
-      toast({
-        variant: "destructive",
-        title: "Error",
-        description: "Could not fetch suggestions. Please try again.",
-      });
-    } finally {
-      setIsSuggesting(false);
-    }
-  };
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
@@ -167,28 +126,6 @@ export default function SoilHealthPage() {
                 />
               </div>
 
-              <div className="relative my-6">
-                <div className="absolute inset-0 flex items-center">
-                  <span className="w-full border-t" />
-                </div>
-                <div className="relative flex justify-center">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleGetSuggestions}
-                    disabled={isSuggesting}
-                    className="text-sm bg-background px-4"
-                  >
-                    {isSuggesting ? (
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    ) : (
-                      <Sparkles className="mr-2 h-4 w-4 text-accent" />
-                    )}
-                    Get AI Suggestions
-                  </Button>
-                </div>
-              </div>
-
               <FormField
                 control={form.control}
                 name="soilPh"
@@ -197,19 +134,6 @@ export default function SoilHealthPage() {
                     <FormLabel>Soil pH</FormLabel>
                     <FormControl>
                       <Input type="number" step="0.1" {...field} />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="organicMatterContent"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Organic Matter Content (%)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="e.g., 2.5%" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

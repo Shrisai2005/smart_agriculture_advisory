@@ -15,9 +15,6 @@ import {z} from 'genkit';
 const GenerateSoilRecommendationsInputSchema = z.object({
   soilType: z.string().describe('The type of soil on the farm.'),
   soilPh: z.number().describe('The pH level of the soil.'),
-  organicMatterContent: z
-    .string()
-    .describe('The percentage of organic matter in the soil.'),
   previousCrop: z.string().describe('The most recent crop grown on the land.'),
   location: z.string().describe('The geographical location of the farm.'),
   cropsDesired: z
@@ -95,19 +92,18 @@ Use the following information as your knowledge base for optimal crop conditions
 **User's Farm Data:**
 Soil Type: {{{soilType}}}
 Soil pH: {{{soilPh}}}
-Organic Matter Content: {{{organicMatterContent}}}
 Previous Crop: {{{previousCrop}}}
 Location: {{{location}}}
 Crops Desired: {{{cropsDesired}}}
 
 **Your Task:**
 
-1.  **Analyze Current Conditions**: First, create a summary of the user's provided data for the 'currentConditions' field. For each parameter (Soil Type, Soil pH, Organic Matter, etc.), provide its value and a brief 'status' analysis (e.g., 'Optimal', 'Low', 'Slightly Acidic').
+1.  **Analyze Current Conditions**: First, create a summary of the user's provided data for the 'currentConditions' field. For each parameter (Soil Type, Soil pH, etc.), provide its value and a brief 'status' analysis (e.g., 'Optimal', 'Low', 'Slightly Acidic').
 
 2.  **Generate Recommendations**: Then, for the 'recommendations' field, provide detailed recommendations as a Markdown string. This should include:
     *   An overall summary of the soil's state.
     *   Specific advice on amending the soil pH if it is outside the optimal range for the desired crops (e.g., using lime to raise pH or sulfur to lower it).
-    *   Recommendations for improving organic matter and nutrient content.
+    *   Recommendations for improving nutrient content.
     *   Crop-specific advice.
 
 Provide practical and actionable advice for the farmer in well-structured markdown format for the 'recommendations' section.`,
