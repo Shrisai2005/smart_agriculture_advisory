@@ -79,7 +79,7 @@ export default function WeatherPage() {
         <CardHeader>
           <CardTitle>Localized Weather Alerts</CardTitle>
           <CardDescription>
-            Enter a location to get real-time weather updates and forecasts.
+            Stay one step ahead with real-time weather alerts tailored for your neighborhood! Get precise updates on rain, storms, and heatwaves right when you need them to protect your crops.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
@@ -89,7 +89,7 @@ export default function WeatherPage() {
                 <Input 
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  placeholder="Search by city, e.g., 'London' or 'Tokyo'" 
+                  placeholder="Where are you located? Let's keep you weather-ready!" 
                   className="pl-10" 
                   disabled={loading}
                 />
