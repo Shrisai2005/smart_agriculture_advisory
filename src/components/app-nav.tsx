@@ -17,6 +17,7 @@ import {
   LineChart,
   Home,
   Contact,
+  Banknote,
 } from "lucide-react";
 
 const mainNav = [
@@ -57,6 +58,11 @@ const toolNav = [
     href: "/tools/market-prices",
     label: "Market Prices",
     icon: LineChart,
+  },
+  {
+    href: "/tools/schemes-and-loans",
+    label: "Schemes & Loans",
+    icon: Banknote,
   },
 ];
 
