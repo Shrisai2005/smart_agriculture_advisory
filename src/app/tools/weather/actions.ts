@@ -46,14 +46,13 @@ export async function getWeather(input: WeatherInput) {
         const forecastData = await forecastRes.json();
         const alertsData = await alertsRes.json();
         
-        // Process forecast data to get one entry per day
-        const dailyForecasts = forecastData.list
-            .filter((item: any) => item.dt_txt.includes("12:00:00")) // Get forecast for noon
-            .slice(0, 5)
+        const hourlyForecasts = forecastData.list
+            .slice(0, 8) // Next 24 hours (8 * 3-hour intervals)
             .map((item: any) => ({
-                day: format(new Date(item.dt_txt), 'EEE'),
+                time: format(new Date(item.dt * 1000), 'ha'), // Format time like '5PM'
                 temp: Math.round(item.main.temp),
                 icon: mapWeatherCodeToIcon(item.weather[0].id, item.sys.pod),
+                condition: item.weather[0].main,
             }));
 
         // Get the alert if it exists
@@ -68,7 +67,7 @@ export async function getWeather(input: WeatherInput) {
             icon: mapWeatherCodeToIcon(currentData.weather[0].id, currentData.sys.pod),
             wind: Math.round(currentData.wind.speed * 3.6), // m/s to km/h
             humidity: currentData.main.humidity,
-            forecast: dailyForecasts,
+            forecast: hourlyForecasts,
             alert: activeAlert,
         };
 

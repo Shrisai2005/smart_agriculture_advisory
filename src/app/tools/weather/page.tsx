@@ -2,8 +2,9 @@
 
 import { useState, useEffect } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Sun, Cloud, CloudRain, CloudSun, Wind, Loader2 } from "lucide-react";
+import { Sun, Cloud, CloudRain, CloudSun, Wind, Loader2, Clock } from "lucide-react";
 import { getWeather } from "./actions";
+import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 
 type WeatherData = {
   location: string;
@@ -12,7 +13,7 @@ type WeatherData = {
   icon: "Sun" | "CloudSun" | "Cloud" | "CloudRain";
   wind: number;
   humidity: number;
-  forecast: { day: string; temp: number; icon: "Sun" | "CloudSun" | "Cloud" | "CloudRain" }[];
+  forecast: { time: string; temp: number; icon: "Sun" | "CloudSun" | "Cloud" | "CloudRain", condition: string }[];
   alert: { title: string; description: string } | null;
 };
 
@@ -39,7 +40,7 @@ export default function WeatherPage() {
         if (data.error) {
           setError(data.error);
         } else {
-          setWeather(data);
+          setWeather(data as WeatherData);
         }
       } catch (e) {
         setError("Failed to fetch weather data. Please ensure your API key is correct.");
@@ -96,21 +97,25 @@ export default function WeatherPage() {
                 </div>
               </div>
 
-              {/* 5-Day Forecast */}
+              {/* Hourly Forecast */}
               <div>
-                <h3 className="text-lg font-semibold mb-4">5-Day Forecast</h3>
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                  {weather.forecast.map((item) => {
-                    const ForecastIcon = iconMap[item.icon];
-                    return (
-                      <Card key={item.day} className="flex flex-col items-center p-4">
-                        <p className="font-semibold text-lg">{item.day}</p>
-                        <ForecastIcon className="w-12 h-12 my-2 text-primary" />
-                        <p className="font-bold text-xl">{item.temp}°C</p>
-                      </Card>
-                    )
-                  })}
-                </div>
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2"><Clock className="w-5 h-5" /> Hourly Forecast (Next 24 hours)</h3>
+                <ScrollArea className="w-full whitespace-nowrap">
+                    <div className="flex w-max space-x-4 pb-4">
+                    {weather.forecast.map((item) => {
+                        const ForecastIcon = iconMap[item.icon];
+                        return (
+                        <Card key={item.time} className="flex flex-col items-center p-4 w-32 shrink-0">
+                            <p className="font-semibold text-lg">{item.time}</p>
+                            <ForecastIcon className="w-10 h-10 my-2 text-primary" />
+                            <p className="font-bold text-xl">{item.temp}°C</p>
+                            <p className="text-sm text-muted-foreground">{item.condition}</p>
+                        </Card>
+                        )
+                    })}
+                    </div>
+                    <ScrollBar orientation="horizontal" />
+                </ScrollArea>
               </div>
 
               {/* Alerts */}
