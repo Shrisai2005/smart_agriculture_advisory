@@ -13,7 +13,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Bug, Upload, FlaskConical, AlertTriangle, FileHeart } from "lucide-react";
+import { Loader2, Bug, Upload, FlaskConical, AlertTriangle, FileHeart, ShieldCheck } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Separator } from "@/components/ui/separator";
@@ -22,6 +22,7 @@ type DetectionResult = {
   pestOrDisease: string;
   diagnosis: string;
   solution: string;
+  pesticides: string;
 };
 
 export default function PestDetectionPage() {
@@ -185,6 +186,16 @@ export default function PestDetectionPage() {
                 </h3>
                 <div className="prose prose-sm max-w-none mt-2">
                   <p>{result.solution}</p>
+                </div>
+              </div>
+              <Separator />
+              <div>
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <ShieldCheck className="h-5 w-5 text-primary" />
+                  Suitable Pesticides
+                </h3>
+                <div className="prose prose-sm max-w-none mt-2">
+                  <p>{result.pesticides}</p>
                 </div>
               </div>
             </div>
