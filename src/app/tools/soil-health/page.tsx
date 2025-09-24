@@ -9,6 +9,11 @@ import {
   generateSoilRecommendations,
   GenerateSoilRecommendationsOutput,
 } from "@/ai/flows/generate-soil-recommendations";
+import { 
+  getCropDetails,
+  GetCropDetailsOutput 
+} from "@/ai/flows/get-crop-details";
+
 import { useLanguage } from "@/context/language-context";
 import { getTranslation } from "@/lib/i18n";
 
@@ -30,7 +35,7 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
-import { Loader2, Leaf, TestTube, Sprout } from "lucide-react";
+import { Loader2, Leaf, TestTube, Sprout, ChevronsRight } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import {
   Table,
@@ -41,6 +46,8 @@ import {
   TableRow,
 } from "@/components/ui/table";
 import { Separator } from "@/components/ui/separator";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+
 
 const formSchema = z.object({
   soilType: z.string().min(2, "Soil type is required."),
@@ -53,12 +60,16 @@ const formSchema = z.object({
   cropsDesired: z.string().min(2, "Desired crops are required."),
 });
 
+type CropDetails = GetCropDetailsOutput & { cropName: string };
+
 export default function SoilHealthPage() {
   const { language } = useLanguage();
   const t = getTranslation(language);
 
-  const [result, setResult] = useState<GenerateSoilRecommendationsOutput | null>(null);
+  const [recommendations, setRecommendations] = useState<GenerateSoilRecommendationsOutput | null>(null);
+  const [cropDetails, setCropDetails] = useState<CropDetails | null>(null);
   const [isLoading, setIsLoading] = useState(false);
+  const [isDetailsLoading, setIsDetailsLoading] = useState(false);
   const { toast } = useToast();
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -77,10 +88,11 @@ export default function SoilHealthPage() {
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsLoading(true);
-    setResult(null);
+    setRecommendations(null);
+    setCropDetails(null);
     try {
       const result = await generateSoilRecommendations({...values, language});
-      setResult(result);
+      setRecommendations(result);
     } catch (error) {
       console.error("Error generating recommendations:", error);
       toast({
@@ -92,6 +104,33 @@ export default function SoilHealthPage() {
       setIsLoading(false);
     }
   }
+
+  const handleCropClick = async (cropName: string) => {
+    setIsDetailsLoading(true);
+    setCropDetails(null);
+    try {
+      const details = await getCropDetails({ cropName, language });
+      setCropDetails({ ...details, cropName });
+    } catch (error) {
+      console.error("Error fetching crop details:", error);
+      toast({
+        variant: "destructive",
+        title: "Details Error",
+        description: `Failed to fetch details for ${cropName}. Please try again.`,
+      });
+    } finally {
+      setIsDetailsLoading(false);
+    }
+  };
+
+  const renderDetailList = (title: string, items: string[]) => (
+    <div>
+        <h4 className="font-semibold">{title}</h4>
+        <ul className="list-disc pl-5 mt-1 space-y-1 text-sm text-muted-foreground">
+            {items.map((item, index) => <li key={index}>{item}</li>)}
+        </ul>
+    </div>
+  )
 
   return (
     <div className="grid gap-8 md:grid-cols-2 max-w-6xl mx-auto">
@@ -248,14 +287,14 @@ export default function SoilHealthPage() {
               <p className="mt-4">{t.analyzingSoil}</p>
             </div>
           )}
-          {!isLoading && !result && (
+          {!isLoading && !recommendations && (
             <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
               <Leaf className="h-16 w-16" />
               <p className="mt-4">{t.reportWaiting}</p>
               <p className="text-sm">{t.fillFormPrompt}</p>
             </div>
           )}
-          {result && (
+          {recommendations && (
             <div className="space-y-6">
               <div>
                 <h3 className="text-lg font-semibold flex items-center gap-2 mb-2">
@@ -272,7 +311,7 @@ export default function SoilHealthPage() {
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {result.currentConditions.map((condition) => (
+                      {recommendations.currentConditions.map((condition) => (
                         <TableRow key={condition.parameter}>
                           <TableCell className="font-medium">{condition.parameter}</TableCell>
                           <TableCell>{condition.value}</TableCell>
@@ -290,13 +329,71 @@ export default function SoilHealthPage() {
                     Suitable Crops to Grow
                 </h3>
                 <div className="flex flex-wrap gap-2">
-                    {result.suitableCrops.map((crop, index) => (
-                        <div key={index} className="bg-primary/10 text-primary font-medium px-3 py-1 rounded-full text-sm">
-                            {crop}
-                        </div>
+                    {recommendations.suitableCrops.map((crop, index) => (
+                       <Button 
+                         key={index}
+                         variant="outline"
+                         size="sm"
+                         onClick={() => handleCropClick(crop)}
+                         disabled={isDetailsLoading}
+                       >
+                         {crop}
+                       </Button>
                     ))}
                 </div>
               </div>
+              <Separator/>
+
+              {isDetailsLoading && (
+                <div className="flex items-center justify-center h-40 text-muted-foreground">
+                    <Loader2 className="h-8 w-8 animate-spin text-primary" />
+                    <p className="ml-4">Fetching crop details...</p>
+                </div>
+              )}
+
+              {cropDetails && (
+                <div>
+                    <h3 className="text-lg font-semibold flex items-center gap-2 mb-2">
+                        <ChevronsRight className="h-5 w-5 text-primary" />
+                        Details for {cropDetails.cropName}
+                    </h3>
+                    <Accordion type="single" collapsible className="w-full" defaultValue="item-1">
+                        <AccordionItem value="item-1">
+                            <AccordionTrigger>Varieties & Growth Duration</AccordionTrigger>
+                            <AccordionContent className="space-y-4">
+                                <div>
+                                    <h4 className="font-semibold">Common Varieties</h4>
+                                    <div className="flex flex-wrap gap-2 mt-1">
+                                        {cropDetails.types.map((type, index) => (
+                                            <div key={index} className="bg-muted text-muted-foreground text-xs font-medium px-2.5 py-1 rounded-full">
+                                                {type}
+                                            </div>
+                                        ))}
+                                    </div>
+                                </div>
+                                <div>
+                                    <h4 className="font-semibold">Growth Duration</h4>
+                                    <p className="text-sm text-muted-foreground">{cropDetails.growthDuration}</p>
+                                </div>
+                            </AccordionContent>
+                        </AccordionItem>
+                        <AccordionItem value="item-2">
+                            <AccordionTrigger>Advantages & Disadvantages</AccordionTrigger>
+                            <AccordionContent className="space-y-4">
+                                {renderDetailList("Advantages", cropDetails.advantages)}
+                                {renderDetailList("Disadvantages", cropDetails.disadvantages)}
+                            </AccordionContent>
+                        </AccordionItem>
+                         <AccordionItem value="item-3">
+                            <AccordionTrigger>Challenges</AccordionTrigger>
+                            <AccordionContent>
+                                {renderDetailList("Potential Challenges", cropDetails.challenges)}
+                            </AccordionContent>
+                        </AccordionItem>
+                    </Accordion>
+                </div>
+              )}
+
             </div>
           )}
         </CardContent>
