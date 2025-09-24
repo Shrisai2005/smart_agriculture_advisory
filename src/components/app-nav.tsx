@@ -41,7 +41,7 @@ const toolNav = [
   },
   {
     href: "/tools/soil-health",
-    label: "Soil Advisor",
+    label: "Crop Advisor",
     icon: Leaf,
   },
   {

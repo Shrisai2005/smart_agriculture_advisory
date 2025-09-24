@@ -126,9 +126,9 @@ export default function SoilHealthPage() {
     <div className="grid gap-8 md:grid-cols-2 max-w-6xl mx-auto">
       <Card>
         <CardHeader>
-          <CardTitle>Soil Health Advisor</CardTitle>
+          <CardTitle>Crop Advisor</CardTitle>
           <CardDescription>
-            Fill in your farm's details to get personalized soil health
+            Fill in your farm's details to get personalized crop and soil health
             recommendations.
           </CardDescription>
         </CardHeader>

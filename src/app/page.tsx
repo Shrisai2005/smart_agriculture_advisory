@@ -33,8 +33,8 @@ export default function Home() {
     },
     {
       icon: Leaf,
-      title: "Soil Health Advisor",
-      description: "Receive personalized recommendations to improve soil health and manage nutrients effectively.",
+      title: "Crop Advisor",
+      description: "Receive personalized recommendations for soil health and crop management to boost your yield.",
     },
     {
       icon: Bug,
