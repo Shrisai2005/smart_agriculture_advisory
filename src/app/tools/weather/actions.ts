@@ -1,7 +1,7 @@
 
 'use server';
 
-import { format } from 'date-fns';
+import { format, formatISO, startOfDay } from 'date-fns';
 
 type WeatherInput = {
     location: string;
@@ -30,7 +30,7 @@ export async function getWeather(input: WeatherInput) {
 
     try {
         // 1. Geocode location name to lat/lon
-        const geocodeUrl = `https://api.openweathermap.org/geo/1.0/direct?q=${input.location}&limit=1&appid=${apiKey}`;
+        const geocodeUrl = `https://api.openweathermap.org/geo/1.0/direct?q=${encodeURIComponent(input.location)}&limit=1&appid=${apiKey}`;
         const geocodeRes = await fetch(geocodeUrl);
         if (!geocodeRes.ok) {
             throw new Error("Failed to find location. Please check the spelling and try again.");
@@ -52,7 +52,7 @@ export async function getWeather(input: WeatherInput) {
         }
         const currentData = await currentRes.json();
 
-        // 3. Fetch forecast data using lat/lon
+        // 3. Fetch forecast data using lat/lon (5 days, 3-hour steps)
         const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
         const forecastRes = await fetch(forecastUrl);
         if (!forecastRes.ok) {
@@ -60,54 +60,29 @@ export async function getWeather(input: WeatherInput) {
         }
         const forecastData = await forecastRes.json();
 
-        // Process hourly forecasts for the next 24 hours
-        const now = new Date();
-        const next24Hours = new Date(now.getTime() + 24 * 60 * 60 * 1000);
-        
-        const hourlyForecasts = forecastData.list
-            .filter((item: any) => new Date(item.dt * 1000) < next24Hours)
-            .map((item: any) => ({
-                time: format(new Date(item.dt * 1000), 'ha'), // Format time like '5PM'
+        // Process hourly forecasts and group by day
+        const hourlyForecastsByDay = new Map<string, any[]>();
+
+        forecastData.list.forEach((item: any) => {
+            const date = new Date(item.dt * 1000);
+            const dayKey = format(date, "EEEE, MMMM d"); // e.g., "Monday, July 22"
+            
+            if (!hourlyForecastsByDay.has(dayKey)) {
+                hourlyForecastsByDay.set(dayKey, []);
+            }
+
+            hourlyForecastsByDay.get(dayKey)!.push({
+                time: format(date, 'ha'), // Format time like '5PM'
                 temp: Math.round(item.main.temp),
                 icon: mapWeatherCodeToIcon(item.weather[0].id, item.sys.pod),
                 condition: item.weather[0].main,
-            }));
-
-        // Process daily forecasts for the next 5 days
-        const dailyForecastsMap = new Map();
-        forecastData.list.forEach((item: any) => {
-            const day = format(new Date(item.dt * 1000), 'yyyy-MM-dd');
-            if (!dailyForecastsMap.has(day)) {
-                dailyForecastsMap.set(day, {
-                    day: format(new Date(item.dt * 1000), 'EEE'),
-                    temp_max: -Infinity,
-                    temp_min: Infinity,
-                    codes: [],
-                    conditions: new Set(),
-                });
-            }
-            const dayData = dailyForecastsMap.get(day);
-            dayData.temp_max = Math.max(dayData.temp_max, item.main.temp_max);
-            dayData.temp_min = Math.min(dayData.temp_min, item.main.temp_min);
-            dayData.codes.push(item.weather[0].id);
-            dayData.conditions.add(item.weather[0].main);
-        });
-
-        const dailyForecasts = Array.from(dailyForecastsMap.values())
-            .slice(1, 6) // Take next 5 days, skipping today
-            .map(dayData => {
-                 // Find the most frequent weather code for the day to determine the icon
-                const mode = (arr: number[]) => arr.reduce((acc, curr) => (arr.filter(v => v === curr).length > acc.count ? { val: curr, count: arr.filter(v => v === curr).length } : acc), {val: 0, count: 0}).val;
-                const representativeCode = mode(dayData.codes);
-                
-                return {
-                    day: dayData.day,
-                    temp_max: Math.round(dayData.temp_max),
-                    temp_min: Math.round(dayData.temp_min),
-                    icon: mapWeatherCodeToIcon(representativeCode, 'i'),
-                    condition: Array.from(dayData.conditions).join(', '),
-                };
             });
+        });
+        
+        const forecast = Array.from(hourlyForecastsByDay.entries()).map(([day, items]) => ({
+            day,
+            items
+        }));
             
         // Alerts are not available in the v2.5 forecast endpoint, so we'll set it to null.
         const activeAlert = null;
@@ -119,8 +94,7 @@ export async function getWeather(input: WeatherInput) {
             icon: mapWeatherCodeToIcon(currentData.weather[0].id, currentData.weather[0].icon.slice(-1)),
             wind: Math.round(currentData.wind.speed * 3.6), // m/s to km/h
             humidity: currentData.main.humidity,
-            forecast: hourlyForecasts,
-            dailyForecast: dailyForecasts,
+            forecast: forecast,
             alert: activeAlert,
         };
 

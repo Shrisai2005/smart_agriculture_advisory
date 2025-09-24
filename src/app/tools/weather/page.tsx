@@ -9,6 +9,7 @@ import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
+import { Separator } from "@/components/ui/separator";
 
 type WeatherData = {
   location: string;
@@ -17,8 +18,15 @@ type WeatherData = {
   icon: "Sun" | "CloudSun" | "Cloud" | "CloudRain";
   wind: number;
   humidity: number;
-  forecast: { time: string; temp: number; icon: "Sun" | "CloudSun" | "Cloud" | "CloudRain", condition: string }[];
-  dailyForecast: { day: string; temp_max: number; temp_min: number, icon: "Sun" | "CloudSun" | "Cloud" | "CloudRain", condition: string }[];
+  forecast: {
+    day: string;
+    items: {
+      time: string;
+      temp: number;
+      icon: "Sun" | "CloudSun" | "Cloud" | "CloudRain";
+      condition: string;
+    }[];
+  }[];
   alert: { title: string; description: string } | null;
 };
 
@@ -131,51 +139,34 @@ export default function WeatherPage() {
                 </div>
               </div>
 
-              {/* Hourly Forecast */}
+              {/* 5-Day Hourly Forecast */}
               <div>
-                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2"><Clock className="w-5 h-5" /> Hourly Forecast (Next 24 hours)</h3>
-                <ScrollArea className="w-full whitespace-nowrap">
-                    <div className="flex w-max space-x-4 pb-4">
-                    {weather.forecast.map((item) => {
-                        const ForecastIcon = iconMap[item.icon];
-                        return (
-                        <Card key={item.time} className="flex flex-col items-center p-4 w-32 shrink-0">
-                            <p className="font-semibold text-lg">{item.time}</p>
-                            <ForecastIcon className="w-10 h-10 my-2 text-primary" />
-                            <p className="font-bold text-xl">{item.temp}°C</p>
-                            <p className="text-sm text-muted-foreground">{item.condition}</p>
-                        </Card>
-                        )
-                    })}
-                    </div>
-                    <ScrollBar orientation="horizontal" />
-                </ScrollArea>
-              </div>
-
-              {/* 5-Day Forecast */}
-              <div>
-                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2"><CalendarDays className="w-5 h-5" /> 5-Day Forecast</h3>
-                <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-                    {weather.dailyForecast.map((item) => {
-                        const ForecastIcon = iconMap[item.icon];
-                        const isRain = item.icon === 'CloudRain';
-                        return (
-                        <Card key={item.day} className={`flex flex-col items-center p-4 text-center ${isRain ? 'bg-blue-500/10 border-blue-500/50' : ''}`}>
-                            <p className="font-bold text-lg">{item.day}</p>
-                            <ForecastIcon className={`w-12 h-12 my-3 ${isRain ? 'text-blue-500' : 'text-primary'}`} />
-                            <p className="text-sm text-muted-foreground mb-2">{item.condition}</p>
-                            <div className="flex items-center gap-2 font-medium">
-                                <Thermometer className="w-4 h-4 text-red-500" />
-                                <span>{item.temp_max}°</span>
-                                <Thermometer className="w-4 h-4 text-blue-500" />
-                                <span>{item.temp_min}°</span>
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2"><CalendarDays className="w-5 h-5" /> 5-Day Hourly Forecast</h3>
+                <div className="space-y-6">
+                    {weather.forecast.map((daily) => (
+                      <div key={daily.day}>
+                        <h4 className="font-bold text-md mb-2 sticky top-0 bg-background py-2">{daily.day}</h4>
+                         <ScrollArea className="w-full whitespace-nowrap">
+                            <div className="flex w-max space-x-4 pb-4">
+                            {daily.items.map((item) => {
+                                const ForecastIcon = iconMap[item.icon];
+                                const isRain = item.icon === 'CloudRain';
+                                return (
+                                <Card key={item.time} className={`flex flex-col items-center p-4 w-32 shrink-0 ${isRain ? 'bg-blue-500/10 border-blue-500/50' : ''}`}>
+                                    <p className="font-semibold text-lg">{item.time}</p>
+                                    <ForecastIcon className={`w-10 h-10 my-2 ${isRain ? 'text-blue-500' : 'text-primary'}`} />
+                                    <p className="font-bold text-xl">{item.temp}°C</p>
+                                    <p className="text-sm text-muted-foreground">{item.condition}</p>
+                                </Card>
+                                )
+                            })}
                             </div>
-                        </Card>
-                        )
-                    })}
+                            <ScrollBar orientation="horizontal" />
+                        </ScrollArea>
+                      </div>
+                    ))}
                 </div>
               </div>
-
 
               {/* Alerts */}
               <div>
