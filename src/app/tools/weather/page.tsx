@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/com
 import { Sun, Cloud, CloudRain, CloudSun, Wind, Loader2, Clock, AlertTriangle } from "lucide-react";
 import { getWeather } from "./actions";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
-import { Alert, AlertTitle } from "@/components/ui/alert";
+import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
 
 type WeatherData = {
   location: string;
@@ -74,7 +74,7 @@ export default function WeatherPage() {
              <Alert variant="destructive">
                 <AlertTriangle className="h-4 w-4" />
                 <AlertTitle>Error</AlertTitle>
-                <p>{error}</p>
+                <AlertDescription>{error}</AlertDescription>
              </Alert>
           )}
           {weather && !loading && !error && (
@@ -96,7 +96,7 @@ export default function WeatherPage() {
 
               {/* Hourly Forecast */}
               <div>
-                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2"><Clock className="w-5 h-5" /> Hourly Forecast (Next 48 hours)</h3>
+                <h3 className="text-lg font-semibold mb-4 flex items-center gap-2"><Clock className="w-5 h-5" /> Hourly Forecast (Next 24 hours)</h3>
                 <ScrollArea className="w-full whitespace-nowrap">
                     <div className="flex w-max space-x-4 pb-4">
                     {weather.forecast.map((item) => {

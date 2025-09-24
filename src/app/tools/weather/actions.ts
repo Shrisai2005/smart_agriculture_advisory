@@ -7,6 +7,7 @@ type WeatherInput = {
     lon: number;
 };
 
+// A simplified mapping, you might want to expand this based on the full list of codes
 const mapWeatherCodeToIcon = (code: number, pod: 'd' | 'n'): "Sun" | "CloudSun" | "Cloud" | "CloudRain" => {
     if (code >= 200 && code < 300) return "CloudRain"; // Thunderstorm
     if (code >= 300 && code < 400) return "CloudRain"; // Drizzle
@@ -23,6 +24,7 @@ const mapWeatherCodeToIcon = (code: number, pod: 'd' | 'n'): "Sun" | "CloudSun" 
 export async function getWeather(input: WeatherInput) {
     const apiKey = process.env.OPENWEATHERMAP_API_KEY;
     if (!apiKey || apiKey === "YOUR_API_KEY") {
+        console.log("OpenWeatherMap API key is not configured.");
         return { error: "OpenWeatherMap API key is not configured. Please set it in your .env file." };
     }
 
@@ -37,26 +39,24 @@ export async function getWeather(input: WeatherInput) {
             fetch(alertsUrl),
         ]);
 
-        if (!currentRes.ok) {
+        if (!currentRes.ok || !forecastRes.ok || !alertsRes.ok) {
              console.error('Weather API response not OK', { current: currentRes.status, forecast: forecastRes.status, alerts: alertsRes.status });
-            throw new Error(`Failed to fetch current weather data. Status: ${currentRes.status}`);
+             // A non-pro account will fail on the forecast URL, let's provide a specific message.
+             if (forecastRes.status === 401) {
+                return { error: "Failed to fetch hourly forecast. This feature requires a 'One Call by Call' subscription from OpenWeatherMap. Please check your API key and plan." };
+             }
+             if (currentRes.status === 401 || alertsRes.status === 401) {
+                return { error: "Authentication failed. Please check your OpenWeatherMap API key." };
+             }
+            throw new Error(`Failed to fetch weather data. Statuses: Current=${currentRes.status}, Forecast=${forecastRes.status}, Alerts=${alertsRes.status}`);
         }
-        if (!forecastRes.ok) {
-            console.error('Weather API response not OK', { current: currentRes.status, forecast: forecastRes.status, alerts: alertsRes.status });
-            throw new Error(`Failed to fetch forecast data. Status: ${forecastRes.status}`);
-        }
-        if (!alertsRes.ok) {
-            console.error('Weather API response not OK', { current: currentRes.status, forecast: forecastRes.status, alerts: alertsRes.status });
-            throw new Error(`Failed to fetch alerts data. Status: ${alertsRes.status}`);
-        }
-
 
         const currentData = await currentRes.json();
         const forecastData = await forecastRes.json();
         const alertsData = await alertsRes.json();
         
         const hourlyForecasts = forecastData.list
-            .slice(0, 48) // Next 48 hours
+            .slice(0, 24) // Next 24 hours
             .map((item: any) => ({
                 time: format(new Date(item.dt * 1000), 'ha'), // Format time like '5PM'
                 temp: Math.round(item.main.temp),
@@ -85,6 +85,6 @@ export async function getWeather(input: WeatherInput) {
         if (error instanceof Error) {
             return { error: error.message };
         }
-        return { error: "Could not retrieve weather information." };
+        return { error: "An unknown error occurred while retrieving weather information." };
     }
 }
