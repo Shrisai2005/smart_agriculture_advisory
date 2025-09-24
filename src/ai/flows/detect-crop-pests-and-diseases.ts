@@ -27,7 +27,7 @@ const DetectCropPestsAndDiseasesOutputSchema = z.object({
   pestOrDisease: z.string().describe('The identified pest or disease affecting the crop.'),
   diagnosis: z.string().describe('A detailed diagnosis of what is wrong with the plant.'),
   solution: z.string().describe('A targeted solution to mitigate the crop damage.'),
-  fertiliserAndMedicine: z.string().describe('A list of suitable fertilisers and medicines to treat the detected issue.'),
+  fertiliserAndMedicine: z.string().describe('A list of suitable fertilisers and medicines to treat the detected issue, including estimated prices.'),
 });
 
 export type DetectCropPestsAndDiseasesOutput = z.infer<typeof DetectCropPestsAndDiseasesOutputSchema>;
@@ -42,15 +42,15 @@ const prompt = ai.definePrompt({
   name: 'detectCropPestsAndDiseasesPrompt',
   input: {schema: DetectCropPestsAndDiseasesInputSchema},
   output: {schema: DetectCropPestsAndDiseasesOutputSchema},
-  prompt: `You are an expert in identifying crop pests and diseases. Analyze the image of the affected crop and provide a diagnosis, a targeted solution, and a list of suitable fertilisers and medicines.
+  prompt: `You are an expert in identifying crop pests and diseases. Analyze the image of the affected crop and provide a diagnosis, a targeted solution, and a list of suitable fertilisers and medicines with their estimated prices.
   Photo: {{media url=photoDataUri}}
-  Based on the image, identify the pest or disease affecting the crop, provide a detailed diagnosis of the issue, suggest a solution to mitigate the damage, and list suitable fertilisers and medicines.
+  Based on the image, identify the pest or disease affecting the crop, provide a detailed diagnosis of the issue, suggest a solution to mitigate the damage, and list suitable fertilisers and medicines including their estimated prices.
   Respond using the following JSON format:
   {
     "pestOrDisease": "Identified pest or disease",
     "diagnosis": "Detailed diagnosis of the issue.",
     "solution": "Targeted solution to mitigate the crop damage.",
-    "fertiliserAndMedicine": "List of suitable fertilisers and medicines."
+    "fertiliserAndMedicine": "List of suitable fertilisers and medicines with estimated prices."
   }`,
 });
 
