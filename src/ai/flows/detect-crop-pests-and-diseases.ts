@@ -1,0 +1,63 @@
+// The AI flow for pest and disease detection.
+
+'use server';
+
+/**
+ * @fileOverview Detects crop pests and diseases from uploaded images and provides targeted solutions.
+ *
+ * - detectCropPestsAndDiseases - A function that handles the pest and disease detection process.
+ * - DetectCropPestsAndDiseasesInput - The input type for the detectCropPestsAndDiseases function.
+ * - DetectCropPestsAndDiseasesOutput - The return type for the detectCropPestsAndDiseases function.
+ */
+
+import {ai} from '@/ai/genkit';
+import {z} from 'genkit';
+
+const DetectCropPestsAndDiseasesInputSchema = z.object({
+  photoDataUri: z
+    .string()
+    .describe(
+      "A photo of the affected crop, as a data URI that must include a MIME type and use Base64 encoding. Expected format: 'data:<mimetype>;base64,<encoded_data>'."
+    ),
+});
+
+export type DetectCropPestsAndDiseasesInput = z.infer<typeof DetectCropPestsAndDiseasesInputSchema>;
+
+const DetectCropPestsAndDiseasesOutputSchema = z.object({
+  pestOrDisease: z.string().describe('The identified pest or disease affecting the crop.'),
+  solution: z.string().describe('A targeted solution to mitigate the crop damage.'),
+});
+
+export type DetectCropPestsAndDiseasesOutput = z.infer<typeof DetectCropPestsAndDiseasesOutputSchema>;
+
+export async function detectCropPestsAndDiseases(
+  input: DetectCropPestsAndDiseasesInput
+): Promise<DetectCropPestsAndDiseasesOutput> {
+  return detectCropPestsAndDiseasesFlow(input);
+}
+
+const prompt = ai.definePrompt({
+  name: 'detectCropPestsAndDiseasesPrompt',
+  input: {schema: DetectCropPestsAndDiseasesInputSchema},
+  output: {schema: DetectCropPestsAndDiseasesOutputSchema},
+  prompt: `You are an expert in identifying crop pests and diseases. Analyze the image of the affected crop and provide a diagnosis and a targeted solution.
+  Photo: {{media url=photoDataUri}}
+  Based on the image, identify the pest or disease affecting the crop and suggest a solution to mitigate the damage.
+  Respond using the following JSON format:
+  {
+    "pestOrDisease": "Identified pest or disease",
+    "solution": "Targeted solution to mitigate the crop damage"
+  }`,
+});
+
+const detectCropPestsAndDiseasesFlow = ai.defineFlow(
+  {
+    name: 'detectCropPestsAndDiseasesFlow',
+    inputSchema: DetectCropPestsAndDiseasesInputSchema,
+    outputSchema: DetectCropPestsAndDiseasesOutputSchema,
+  },
+  async input => {
+    const {output} = await prompt(input);
+    return output!;
+  }
+);

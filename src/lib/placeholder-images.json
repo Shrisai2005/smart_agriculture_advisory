@@ -1,3 +1,34 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-background",
+      "description": "A vibrant green field under a clear blue sky, representing hope and growth for farmers.",
+      "imageUrl": "https://images.unsplash.com/photo-1647879826700-cfc5fd9d9a31?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHxncmVlbiUyMGZpZWxkfGVufDB8fHx8MTc1ODU5NDk2MXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "green field"
+    },
+    {
+      "id": "farmer-with-phone",
+      "description": "A farmer using a smartphone in their field, symbolizing the adoption of modern technology in agriculture.",
+      "imageUrl": "https://images.unsplash.com/photo-1703865826214-351b49e24270?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxmYXJtZXIlMjBwaG9uZXxlbnwwfHx8fDE3NTg2MDI0NTl8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "farmer phone"
+    },
+    {
+      "id": "soil-testing",
+      "description": "Close-up of hands holding soil, representing soil health analysis.",
+      "imageUrl": "https://images.unsplash.com/photo-1589151215589-9add366274f7?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxzb2lsJTIwaGFuZHN8ZW58MHx8fHwxNzU4NjA0NDYxfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "soil hands"
+    },
+    {
+      "id": "pest-on-leaf",
+      "description": "A leaf affected by pests, illustrating the pest detection feature.",
+      "imageUrl": "https://images.unsplash.com/photo-1570042707108-66761758315a?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwyfHxwZXN0JTIwbGVhZnxlbnwwfHx8fDE3NTg2MzI0Njh8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "pest leaf"
+    },
+    {
+      "id": "market-view",
+      "description": "A bustling agricultural market, representing market price tracking.",
+      "imageUrl": "https://images.unsplash.com/photo-1633257057305-033b31735407?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8dmVnZXRhYmxlJTIwbWFya2V0fGVufDB8fHx8MTc1ODY0MTgyN3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "vegetable market"
+    }
+  ]
 }
