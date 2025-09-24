@@ -1,11 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import { Sun, Cloud, CloudRain, CloudSun, Wind, Loader2, Clock, AlertTriangle } from "lucide-react";
+import { Sun, Cloud, CloudRain, CloudSun, Wind, Loader2, Clock, AlertTriangle, Search } from "lucide-react";
 import { getWeather } from "./actions";
 import { ScrollArea, ScrollBar } from "@/components/ui/scroll-area";
 import { Alert, AlertTitle, AlertDescription } from "@/components/ui/alert";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
 
 type WeatherData = {
   location: string;
@@ -27,31 +29,37 @@ const iconMap = {
 
 export default function WeatherPage() {
   const [weather, setWeather] = useState<WeatherData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [location, setLocation] = useState("Chandigarh, India");
 
-  useEffect(() => {
-    async function fetchWeather() {
-      try {
-        setLoading(true);
-        setError(null);
-        // Defaulting to a location in Punjab, India. 
-        // In a real app, you might get user's location.
-        const data = await getWeather({ lat: 30.7333, lon: 76.7794 });
-        if (data.error) {
-          setError(data.error);
-        } else {
-          setWeather(data as WeatherData);
-        }
-      } catch (e) {
-        setError("Failed to fetch weather data. An unexpected error occurred.");
-        console.error(e);
-      } finally {
-        setLoading(false);
+  async function fetchWeather(searchLocation: string) {
+    try {
+      setLoading(true);
+      setError(null);
+      setWeather(null);
+      
+      const data = await getWeather({ location: searchLocation });
+
+      if (data.error) {
+        setError(data.error);
+      } else {
+        setWeather(data as WeatherData);
       }
+    } catch (e) {
+      setError("Failed to fetch weather data. An unexpected error occurred.");
+      console.error(e);
+    } finally {
+      setLoading(false);
     }
-    fetchWeather();
-  }, []);
+  }
+  
+  const handleSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    if(location.trim()){
+        fetchWeather(location);
+    }
+  }
 
   const CurrentWeatherIcon = weather ? iconMap[weather.icon] : Sun;
 
@@ -61,10 +69,26 @@ export default function WeatherPage() {
         <CardHeader>
           <CardTitle>Localized Weather Alerts</CardTitle>
           <CardDescription>
-            {loading ? "Fetching weather data..." : weather ? `Real-time weather updates for ${weather.location}.` : "Could not load weather data."}
+            Enter a location to get real-time weather updates and forecasts.
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-8">
+            <form onSubmit={handleSearch} className="flex w-full items-center space-x-2">
+              <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input 
+                  value={location}
+                  onChange={(e) => setLocation(e.target.value)}
+                  placeholder="Search by city, e.g., 'London' or 'Tokyo'" 
+                  className="pl-10" 
+                  disabled={loading}
+                />
+              </div>
+              <Button type="submit" disabled={loading || !location.trim()}>
+                {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : "Search"}
+              </Button>
+            </form>
+
           {loading && (
             <div className="flex items-center justify-center h-64">
               <Loader2 className="h-12 w-12 animate-spin text-primary" />
@@ -77,8 +101,19 @@ export default function WeatherPage() {
                 <AlertDescription>{error}</AlertDescription>
              </Alert>
           )}
+          
+          {!weather && !loading && !error && (
+            <div className="flex flex-col items-center justify-center h-64 text-center text-muted-foreground">
+                <CloudSun className="h-16 w-16" />
+                <p className="mt-4">Search for a location to see the weather.</p>
+            </div>
+          )}
+
           {weather && !loading && !error && (
             <>
+            <CardDescription className="text-center text-lg font-medium">
+                {`Weather for ${weather.location}`}
+            </CardDescription>
               {/* Current Weather */}
               <div className="flex flex-col md:flex-row items-center justify-between gap-8 rounded-xl bg-muted p-8">
                 <div className="flex items-center gap-4">

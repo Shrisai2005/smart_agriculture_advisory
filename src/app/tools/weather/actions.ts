@@ -4,8 +4,7 @@
 import { format } from 'date-fns';
 
 type WeatherInput = {
-    lat: number;
-    lon: number;
+    location: string;
 };
 
 // A simplified mapping, you might want to expand this based on the full list of codes
@@ -29,11 +28,24 @@ export async function getWeather(input: WeatherInput) {
         return { error: "OpenWeatherMap API key is not configured. Please set it in your .env file." };
     }
 
-    const currentWeatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${input.lat}&lon=${input.lon}&appid=${apiKey}&units=metric`;
-    const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${input.lat}&lon=${input.lon}&appid=${apiKey}&units=metric`;
-    const alertsUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${input.lat}&lon=${input.lon}&exclude=current,minutely,hourly,daily&appid=${apiKey}`;
-
     try {
+        // 1. Geocode location name to lat/lon
+        const geocodeUrl = `https://api.openweathermap.org/geo/1.0/direct?q=${input.location}&limit=1&appid=${apiKey}`;
+        const geocodeRes = await fetch(geocodeUrl);
+        if (!geocodeRes.ok) {
+            throw new Error("Failed to find location. Please check the spelling and try again.");
+        }
+        const geocodeData = await geocodeRes.json();
+        if (!geocodeData || geocodeData.length === 0) {
+            return { error: `Could not find location: "${input.location}". Please try a different name.` };
+        }
+        const { lat, lon } = geocodeData[0];
+
+        // 2. Fetch weather data using lat/lon
+        const currentWeatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+        const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${lat}&lon=${lon}&appid=${apiKey}&units=metric`;
+        const alertsUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${lat}&lon=${lon}&exclude=current,minutely,hourly,daily&appid=${apiKey}`;
+
         const [currentRes, forecastRes, alertsRes] = await Promise.all([
             fetch(currentWeatherUrl),
             fetch(forecastUrl),
