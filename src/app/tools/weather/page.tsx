@@ -49,8 +49,7 @@ export default function WeatherPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [location, setLocation] = useState("Chandigarh, India");
-  const weatherBgImage = PlaceHolderImages.find((img) => img.id === 'weather-background');
-
+  
   async function fetchWeather(searchLocation: string) {
     try {
       setLoading(true);
@@ -83,44 +82,34 @@ export default function WeatherPage() {
 
   return (
     <div className="max-w-4xl mx-auto">
-      <Card className="relative overflow-hidden">
-        {weatherBgImage && (
-            <Image
-                src={weatherBgImage.imageUrl}
-                alt={weatherBgImage.description}
-                fill
-                className="object-cover"
-                data-ai-hint={weatherBgImage.imageHint}
-            />
-        )}
-        <div className="absolute inset-0 bg-black/50" />
-        <div className="relative">
-            <CardHeader className="text-white">
-            <CardTitle>{t.weatherTitle}</CardTitle>
-            <CardDescription className="text-gray-200">
-                {t.weatherDescription}
-            </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-8">
-                <form onSubmit={handleSearch} className="flex w-full items-center space-x-2">
-                <div className="relative flex-1">
-                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
-                    <Input 
-                    value={location}
-                    onChange={(e) => setLocation(e.target.value)}
-                    placeholder={t.weatherLocationPlaceholder} 
-                    className="pl-10" 
-                    disabled={loading}
-                    />
-                </div>
-                <Button type="submit" disabled={loading || !location.trim()}>
-                    {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : t.search}
-                </Button>
-                </form>
+      <Card>
+        <CardHeader>
+          <CardTitle>{t.weatherTitle}</CardTitle>
+          <CardDescription>
+            {t.weatherDescription}
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-8">
+            <form onSubmit={handleSearch} className="flex w-full items-center space-x-2">
+            <div className="relative flex-1">
+                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-muted-foreground" />
+                <Input 
+                value={location}
+                onChange={(e) => setLocation(e.target.value)}
+                placeholder={t.weatherLocationPlaceholder} 
+                className="pl-10" 
+                disabled={loading}
+                />
+            </div>
+            <Button type="submit" disabled={loading || !location.trim()}>
+                {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : t.search}
+            </Button>
+            </form>
 
             {loading && (
-                <div className="flex items-center justify-center h-64">
+                <div className="flex items-center justify-center h-64 text-muted-foreground">
                 <Loader2 className="h-12 w-12 animate-spin text-primary" />
+                <p className="mt-4">Fetching weather data...</p>
                 </div>
             )}
             {error && (
@@ -132,14 +121,14 @@ export default function WeatherPage() {
             )}
             
             {!weather && !loading && !error && (
-                <div className="flex flex-col items-center justify-center h-64 text-center text-white">
+                <div className="flex flex-col items-center justify-center h-64 text-center text-muted-foreground">
                     <CloudSun className="h-16 w-16" />
                     <p className="mt-4 font-semibold">Search for a location to see the weather.</p>
                 </div>
             )}
 
             {weather && !loading && !error && (
-                <div className="bg-background/80 backdrop-blur-sm rounded-lg p-6 space-y-8">
+                <div className="space-y-8">
                 <CardDescription className="text-center text-lg font-medium text-foreground">
                     {t.weatherFor.replace("{location}", weather.location)}
                 </CardDescription>
@@ -207,7 +196,6 @@ export default function WeatherPage() {
                 </div>
             )}
             </CardContent>
-        </div>
       </Card>
     </div>
   );
