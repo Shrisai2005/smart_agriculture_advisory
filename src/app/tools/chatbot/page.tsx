@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { Bot, CircleUser, Send, Mic, CornerDownLeft, Waves } from "lucide-react";
+import { Bot, CircleUser, Send, Mic, Waves, Languages } from "lucide-react";
 import { provideCropAdviceViaChatbot } from "@/ai/flows/provide-crop-advice-via-chatbot";
 
 import { Button } from "@/components/ui/button";
@@ -11,10 +11,18 @@ import {
   CardFooter,
   CardHeader,
   CardTitle,
+  CardDescription,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { cn } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 
@@ -31,6 +39,12 @@ declare global {
   }
 }
 
+const languages = [
+  { value: "en-IN", label: "English" },
+  { value: "hi-IN", label: "हिंदी (Hindi)" },
+  { value: "kn-IN", label: "ಕನ್ನಡ (Kannada)" },
+];
+
 export default function ChatbotPage() {
   const [messages, setMessages] = useState<Message[]>([
     {
@@ -42,6 +56,7 @@ export default function ChatbotPage() {
   const [input, setInput] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [isRecording, setIsRecording] = useState(false);
+  const [selectedLanguage, setSelectedLanguage] = useState("en-IN");
   const recognitionRef = useRef<any | null>(null);
   const { toast } = useToast();
 
@@ -55,7 +70,10 @@ export default function ChatbotPage() {
     setIsLoading(true);
 
     try {
-      const result = await provideCropAdviceViaChatbot({ query: input });
+      const result = await provideCropAdviceViaChatbot({
+        query: input,
+        language: selectedLanguage,
+      });
       const assistantMessage: Message = {
         role: "assistant",
         content: result.advice,
@@ -74,7 +92,8 @@ export default function ChatbotPage() {
   };
 
   const handleMicClick = () => {
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const SpeechRecognition =
+      window.SpeechRecognition || window.webkitSpeechRecognition;
 
     if (!SpeechRecognition) {
       toast({
@@ -84,36 +103,44 @@ export default function ChatbotPage() {
       });
       return;
     }
-    
+
     if (isRecording) {
       recognitionRef.current?.stop();
       setIsRecording(false);
       return;
     }
-    
-    recognitionRef.current = new SpeechRecognition();
-    recognitionRef.current.continuous = true;
-    recognitionRef.current.interimResults = true;
-    
-    recognitionRef.current.onstart = () => {
+
+    const recognition = new SpeechRecognition();
+    recognition.lang = selectedLanguage;
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognitionRef.current = recognition;
+
+    recognition.onstart = () => {
       setIsRecording(true);
     };
 
-    recognitionRef.current.onend = () => {
+    recognition.onend = () => {
       setIsRecording(false);
+      // Automatically submit the message once recording stops
+      if (input.trim()) {
+         // We create a synthetic event to pass to handleSendMessage
+        handleSendMessage({ preventDefault: () => {} } as React.FormEvent);
+      }
     };
 
-    recognitionRef.current.onerror = (event: any) => {
+    recognition.onerror = (event: any) => {
       console.error("Speech recognition error:", event.error);
       setIsRecording(false);
-       toast({
+      toast({
         variant: "destructive",
         title: "Voice Error",
-        description: "Could not start voice recognition. Please check microphone permissions.",
+        description:
+          "Could not start voice recognition. Please check microphone permissions.",
       });
     };
 
-    recognitionRef.current.onresult = (event: any) => {
+    recognition.onresult = (event: any) => {
       const transcript = Array.from(event.results)
         .map((result: any) => result[0])
         .map((result) => result.transcript)
@@ -121,7 +148,7 @@ export default function ChatbotPage() {
       setInput(transcript);
     };
 
-    recognitionRef.current.start();
+    recognition.start();
   };
 
   return (
@@ -131,6 +158,22 @@ export default function ChatbotPage() {
           <Bot />
           AI Crop Advisor
         </CardTitle>
+        <CardDescription>Select your preferred language to chat with the advisor.</CardDescription>
+        <div className="flex items-center gap-2 pt-2">
+            <Languages className="w-5 h-5 text-muted-foreground" />
+            <Select value={selectedLanguage} onValueChange={setSelectedLanguage}>
+            <SelectTrigger className="w-[180px]">
+                <SelectValue placeholder="Select language" />
+            </SelectTrigger>
+            <SelectContent>
+                {languages.map((lang) => (
+                <SelectItem key={lang.value} value={lang.value}>
+                    {lang.label}
+                </SelectItem>
+                ))}
+            </SelectContent>
+            </Select>
+        </div>
       </CardHeader>
       <CardContent className="flex-1 overflow-hidden">
         <ScrollArea className="h-full pr-4">
@@ -145,7 +188,9 @@ export default function ChatbotPage() {
               >
                 {message.role === "assistant" && (
                   <Avatar>
-                    <AvatarFallback><Bot /></AvatarFallback>
+                    <AvatarFallback>
+                      <Bot />
+                    </AvatarFallback>
                   </Avatar>
                 )}
                 <div
@@ -159,16 +204,20 @@ export default function ChatbotPage() {
                   {message.content}
                 </div>
                 {message.role === "user" && (
-                   <Avatar>
-                    <AvatarFallback><CircleUser /></AvatarFallback>
+                  <Avatar>
+                    <AvatarFallback>
+                      <CircleUser />
+                    </AvatarFallback>
                   </Avatar>
                 )}
               </div>
             ))}
-             {isLoading && (
+            {isLoading && (
               <div className="flex items-start gap-3 justify-start">
                 <Avatar>
-                    <AvatarFallback><Bot /></AvatarFallback>
+                  <AvatarFallback>
+                    <Bot />
+                  </AvatarFallback>
                 </Avatar>
                 <div className="bg-muted rounded-lg p-3 text-sm">
                   <div className="flex items-center gap-2">
@@ -191,7 +240,9 @@ export default function ChatbotPage() {
             <Input
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder={isRecording ? "Listening..." : "Type your message here..."}
+              placeholder={
+                isRecording ? "Listening..." : "Type your message here..."
+              }
               className="pr-20"
               disabled={isLoading}
             />
@@ -203,7 +254,11 @@ export default function ChatbotPage() {
               onClick={handleMicClick}
               disabled={isLoading}
             >
-              {isRecording ? <Waves className="h-5 w-5 text-destructive" /> : <Mic className="h-5 w-5" />}
+              {isRecording ? (
+                <Waves className="h-5 w-5 text-destructive" />
+              ) : (
+                <Mic className="h-5 w-5" />
+              )}
               <span className="sr-only">Use microphone</span>
             </Button>
             <Button
