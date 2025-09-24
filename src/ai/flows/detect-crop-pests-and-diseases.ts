@@ -25,6 +25,7 @@ export type DetectCropPestsAndDiseasesInput = z.infer<typeof DetectCropPestsAndD
 
 const DetectCropPestsAndDiseasesOutputSchema = z.object({
   pestOrDisease: z.string().describe('The identified pest or disease affecting the crop.'),
+  diagnosis: z.string().describe('A detailed diagnosis of what is wrong with the plant.'),
   solution: z.string().describe('A targeted solution to mitigate the crop damage.'),
 });
 
@@ -42,11 +43,12 @@ const prompt = ai.definePrompt({
   output: {schema: DetectCropPestsAndDiseasesOutputSchema},
   prompt: `You are an expert in identifying crop pests and diseases. Analyze the image of the affected crop and provide a diagnosis and a targeted solution.
   Photo: {{media url=photoDataUri}}
-  Based on the image, identify the pest or disease affecting the crop and suggest a solution to mitigate the damage.
+  Based on the image, identify the pest or disease affecting the crop, provide a detailed diagnosis of the issue, and suggest a solution to mitigate the damage.
   Respond using the following JSON format:
   {
     "pestOrDisease": "Identified pest or disease",
-    "solution": "Targeted solution to mitigate the crop damage"
+    "diagnosis": "Detailed diagnosis of the issue.",
+    "solution": "Targeted solution to mitigate the crop damage."
   }`,
 });
 

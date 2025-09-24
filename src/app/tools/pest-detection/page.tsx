@@ -13,12 +13,14 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Bug, Upload, FlaskConical, AlertTriangle } from "lucide-react";
+import { Loader2, Bug, Upload, FlaskConical, AlertTriangle, FileHeart } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
+import { Separator } from "@/components/ui/separator";
 
 type DetectionResult = {
   pestOrDisease: string;
+  diagnosis: string;
   solution: string;
 };
 
@@ -127,7 +129,7 @@ export default function PestDetectionPage() {
 
       <Card className="flex flex-col">
         <CardHeader>
-          <CardTitle>Diagnosis & Solution</CardTitle>
+          <CardTitle>Analysis Report</CardTitle>
           <CardDescription>
             The analysis results will be displayed below.
           </CardDescription>
@@ -165,6 +167,17 @@ export default function PestDetectionPage() {
                 </h3>
                 <p className="text-xl font-bold text-primary">{result.pestOrDisease}</p>
               </div>
+              <Separator />
+              <div>
+                <h3 className="text-lg font-semibold flex items-center gap-2">
+                  <FileHeart className="h-5 w-5 text-primary" />
+                  Diagnosis
+                </h3>
+                <div className="prose prose-sm max-w-none mt-2">
+                  <p>{result.diagnosis}</p>
+                </div>
+              </div>
+              <Separator />
               <div>
                 <h3 className="text-lg font-semibold flex items-center gap-2">
                   <FlaskConical className="h-5 w-5 text-primary" />
