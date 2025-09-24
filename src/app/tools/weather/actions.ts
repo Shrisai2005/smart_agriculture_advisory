@@ -1,3 +1,4 @@
+
 'use server';
 
 import { format } from 'date-fns';
@@ -30,7 +31,7 @@ export async function getWeather(input: WeatherInput) {
 
     const currentWeatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${input.lat}&lon=${input.lon}&appid=${apiKey}&units=metric`;
     const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${input.lat}&lon=${input.lon}&appid=${apiKey}&units=metric`;
-    const alertsUrl = `https://api.openweathermap.org/data/2.5/onecall?lat=${input.lat}&lon=${input.lon}&exclude=current,minutely,hourly,daily&appid=${apiKey}`;
+    const alertsUrl = `https://api.openweathermap.org/data/3.0/onecall?lat=${input.lat}&lon=${input.lon}&exclude=current,minutely,hourly,daily&appid=${apiKey}`;
 
     try {
         const [currentRes, forecastRes, alertsRes] = await Promise.all([
@@ -39,18 +40,24 @@ export async function getWeather(input: WeatherInput) {
             fetch(alertsUrl),
         ]);
 
-        if (!currentRes.ok || !forecastRes.ok || !alertsRes.ok) {
-             console.error('Weather API response not OK', { current: currentRes.status, forecast: forecastRes.status, alerts: alertsRes.status });
+        if (!currentRes.ok || !forecastRes.ok) {
+             console.error('Weather API response not OK', { current: currentRes.status, forecast: forecastRes.status });
              
-             if (currentRes.status === 401 || forecastRes.status === 401 || alertsRes.status === 401) {
+             if (currentRes.status === 401 || forecastRes.status === 401) {
                 return { error: "Authentication failed. Please check your OpenWeatherMap API key and that your plan supports the requested endpoints." };
              }
-            throw new Error(`Failed to fetch weather data. Statuses: Current=${currentRes.status}, Forecast=${forecastRes.status}, Alerts=${alertsRes.status}`);
+            throw new Error(`Failed to fetch weather data. Statuses: Current=${currentRes.status}, Forecast=${forecastRes.status}`);
+        }
+        
+        // Alerts API can sometimes return 404 if there are no alerts, which is fine.
+        if (!alertsRes.ok && alertsRes.status !== 404) {
+            console.error('Alerts API response not OK', { alerts: alertsRes.status});
+            // We can choose to fail gracefully here and just not show alerts
         }
 
         const currentData = await currentRes.json();
         const forecastData = await forecastRes.json();
-        const alertsData = await alertsRes.json();
+        const alertsData = alertsRes.ok ? await alertsRes.json() : { alerts: [] };
         
         const hourlyForecasts = forecastData.list
             .slice(0, 8) // Next 24 hours (8 * 3-hour intervals)
