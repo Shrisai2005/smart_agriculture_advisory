@@ -29,7 +29,7 @@ export async function getWeather(input: WeatherInput) {
     }
 
     const currentWeatherUrl = `https://api.openweathermap.org/data/2.5/weather?lat=${input.lat}&lon=${input.lon}&appid=${apiKey}&units=metric`;
-    const forecastUrl = `https://pro.openweathermap.org/data/2.5/forecast/hourly?lat=${input.lat}&lon=${input.lon}&appid=${apiKey}&units=metric`;
+    const forecastUrl = `https://api.openweathermap.org/data/2.5/forecast?lat=${input.lat}&lon=${input.lon}&appid=${apiKey}&units=metric`;
     const alertsUrl = `https://api.openweathermap.org/data/2.5/onecall?lat=${input.lat}&lon=${input.lon}&exclude=current,minutely,hourly,daily&appid=${apiKey}`;
 
     try {
@@ -41,12 +41,9 @@ export async function getWeather(input: WeatherInput) {
 
         if (!currentRes.ok || !forecastRes.ok || !alertsRes.ok) {
              console.error('Weather API response not OK', { current: currentRes.status, forecast: forecastRes.status, alerts: alertsRes.status });
-             // A non-pro account will fail on the forecast URL, let's provide a specific message.
-             if (forecastRes.status === 401) {
-                return { error: "Failed to fetch hourly forecast. This feature requires a 'One Call by Call' subscription from OpenWeatherMap. Please check your API key and plan." };
-             }
-             if (currentRes.status === 401 || alertsRes.status === 401) {
-                return { error: "Authentication failed. Please check your OpenWeatherMap API key." };
+             
+             if (currentRes.status === 401 || forecastRes.status === 401 || alertsRes.status === 401) {
+                return { error: "Authentication failed. Please check your OpenWeatherMap API key and that your plan supports the requested endpoints." };
              }
             throw new Error(`Failed to fetch weather data. Statuses: Current=${currentRes.status}, Forecast=${forecastRes.status}, Alerts=${alertsRes.status}`);
         }
@@ -56,7 +53,7 @@ export async function getWeather(input: WeatherInput) {
         const alertsData = await alertsRes.json();
         
         const hourlyForecasts = forecastData.list
-            .slice(0, 24) // Next 24 hours
+            .slice(0, 8) // Next 24 hours (8 * 3-hour intervals)
             .map((item: any) => ({
                 time: format(new Date(item.dt * 1000), 'ha'), // Format time like '5PM'
                 temp: Math.round(item.main.temp),
