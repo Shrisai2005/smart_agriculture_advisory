@@ -18,8 +18,8 @@ const config: Config = {
     },
     extend: {
       fontFamily: {
-        body: ['"PT Sans"', ...fontFamily.sans],
-        headline: ['"PT Sans"', ...fontFamily.sans],
+        body: ['"Helvetica Neue"', 'Arial', ...fontFamily.sans],
+        headline: ['"Helvetica Neue"', 'Arial', ...fontFamily.sans],
         code: ['monospace'],
       },
       colors: {
