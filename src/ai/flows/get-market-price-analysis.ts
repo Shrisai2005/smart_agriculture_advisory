@@ -1,7 +1,8 @@
+
 'use server';
 
 /**
- * @fileOverview Provides historical and predicted market price analysis for a given crop and location.
+ * @fileOverview Provides historical and predicted market price analysis for a given crop and location, and compares prices in nearby districts.
  *
  * - getMarketPriceAnalysis - A function that handles the market analysis process.
  * - GetMarketPriceAnalysisInput - The input type for the getMarketPriceAnalysis function.
@@ -10,7 +11,7 @@
 
 import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
-import { format, subDays, addDays } from 'date-fns';
+import { format } from 'date-fns';
 
 const GetMarketPriceAnalysisInputSchema = z.object({
   cropName: z.string().describe('The name of the crop to analyze.'),
@@ -25,10 +26,15 @@ const PricePointSchema = z.object({
     price: z.number().describe('The price per quintal on that date.'),
 });
 
+const NearbyMarketPriceSchema = z.object({
+    district: z.string().describe('The name of the nearby district.'),
+    price: z.number().describe('The current price per quintal for the crop in that district.'),
+});
+
 const GetMarketPriceAnalysisOutputSchema = z.object({
   previousPrices: z.array(PricePointSchema).describe('A list of 7 simulated daily prices for the past week.'),
   predictedPrices: z.array(PricePointSchema).describe('A list of 7 simulated daily predicted prices for the next week.'),
-  analysis: z.string().describe('A detailed market analysis and advice on when to sell, in Markdown format.'),
+  nearbyMarketPrices: z.array(NearbyMarketPriceSchema).describe('A list of crop prices in nearby districts, sorted from highest to lowest price.'),
 });
 
 export type GetMarketPriceAnalysisOutput = z.infer<typeof GetMarketPriceAnalysisOutputSchema>;
@@ -49,7 +55,7 @@ const prompt = ai.definePrompt({
   output: {schema: GetMarketPriceAnalysisOutputSchema},
   prompt: `You are an expert agricultural market analyst in India. Your task is to provide a simulated market price analysis for a specific crop in a given location.
 
-  The user's preferred language is: {{{language}}}. Please provide the 'analysis' section in this language. The price data should remain numerical.
+  The user's preferred language is: {{{language}}}. Please provide the 'district' names in the 'nearbyMarketPrices' list in this language. The price data should remain numerical.
 
   Today's date is: {{{today}}}.
 
@@ -58,11 +64,12 @@ const prompt = ai.definePrompt({
 
   **Instructions:**
 
-  1.  **Generate Previous Prices**: Create a realistic but *simulated* list of daily prices for the past 7 days. The prices should show plausible fluctuations based on your knowledge of Indian agricultural markets. The dates should be in 'YYYY-MM-DD' format, ending yesterday.
-  2.  **Generate Predicted Prices**: Based on the trend from the historical data and general market knowledge (seasonality, demand), create a realistic but *simulated* price forecast for the next 7 days. The dates should be in 'YYYY-MM-DD' format, starting from today.
-  3.  **Provide Analysis**: Write a concise market analysis based on the data you've generated. Explain the recent trend, the reason for the forecast, and provide clear advice to the farmer on whether they should consider selling now, holding, or waiting for a better price. Format this analysis in Markdown.
-  
-  Return the data in the specified JSON format with 'previousPrices', 'predictedPrices', and 'analysis' fields.
+  1.  **Generate Previous Prices**: Create a realistic but *simulated* list of daily prices for the past 7 days for the primary location. The dates should be in 'YYYY-MM-DD' format, ending yesterday.
+  2.  **Generate Predicted Prices**: Based on the trend from the historical data and general market knowledge, create a realistic but *simulated* price forecast for the next 7 days for the primary location. The dates should be in 'YYYY-MM-DD' format, starting from today.
+  3.  **Analyze Nearby Markets**: Identify 3-5 major agricultural districts near the specified location. For each district, provide a realistic *simulated* current market price for the specified crop.
+  4.  **Format Nearby Market Output**: Return the list of nearby district prices in the 'nearbyMarketPrices' field. This list must be sorted with the highest price first.
+
+  Return all data in the specified JSON format.
   `,
 });
 

@@ -29,7 +29,7 @@ import {
   CardTitle,
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Loader2, Search, LineChart as LineChartIcon, BrainCircuit } from "lucide-react";
+import { Loader2, Search, LineChart as LineChartIcon, BrainCircuit, Pin } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import {
   ChartContainer,
@@ -37,6 +37,14 @@ import {
   ChartTooltipContent,
 } from "@/components/ui/chart";
 import { Separator } from "@/components/ui/separator";
+import {
+  Table,
+  TableBody,
+  TableCell,
+  TableHead,
+  TableHeader,
+  TableRow,
+} from "@/components/ui/table";
 
 type CombinedPricePoint = {
   date: string;
@@ -237,23 +245,26 @@ export default function MarketPricesPage() {
                  <Separator />
                 <div>
                      <h3 className="text-xl font-semibold mb-2 flex items-center gap-2">
-                        <BrainCircuit className="h-5 w-5 text-primary" />
+                        <Pin className="h-5 w-5 text-primary" />
                         {t.aiAnalysisAdvice}
                     </h3>
-                    <div className="prose prose-sm max-w-none text-card-foreground">
-                         {result.analysis.split('\n').filter(line => line.trim()).map((line, index) => {
-                            const trimmedLine = line.trim();
-                            if (trimmedLine.startsWith('###')) {
-                              return <h4 key={index} className="font-bold text-lg mt-4 mb-2">{trimmedLine.replace('###', '').trim()}</h4>;
-                            }
-                            if (trimmedLine.startsWith('**') && trimmedLine.endsWith('**')) {
-                                return <p key={index} className="font-semibold my-1">{trimmedLine.replace(/\*\*/g, '')}</p>;
-                            }
-                            if (trimmedLine.startsWith('- ')) {
-                              return <li key={index} className="ml-4 list-disc">{trimmedLine.substring(2)}</li>;
-                            }
-                            return <p key={index}>{trimmedLine}</p>;
-                          })}
+                    <div className="rounded-md border">
+                        <Table>
+                            <TableHeader>
+                            <TableRow>
+                                <TableHead>District</TableHead>
+                                <TableHead className="text-right">{t.pricePerQuintal.replace(' {value}', '')}</TableHead>
+                            </TableRow>
+                            </TableHeader>
+                            <TableBody>
+                            {result.nearbyMarketPrices.map((market, index) => (
+                                <TableRow key={index}>
+                                <TableCell className="font-medium">{market.district}</TableCell>
+                                <TableCell className="text-right font-semibold">₹{market.price.toLocaleString()}</TableCell>
+                                </TableRow>
+                            ))}
+                            </TableBody>
+                        </Table>
                     </div>
                 </div>
               </div>
