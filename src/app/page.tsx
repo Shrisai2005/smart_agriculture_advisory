@@ -188,7 +188,7 @@ export default function Home() {
           <section id="solution">
             <h2 className="text-3xl font-bold text-center font-headline sm:text-4xl">Our Integrated Solution</h2>
             <p className="mt-4 max-w-3xl mx-auto text-center text-lg text-muted-foreground">
-              Sasyarakshak provides a comprehensive suite of tools designed to be powerful, yet simple to use.
+              Krishimitra provides a comprehensive suite of tools designed to be powerful, yet simple to use.
             </p>
             <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
               {featureCards.map((feature) => (

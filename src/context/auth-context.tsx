@@ -24,25 +24,25 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   useEffect(() => {
     // Check if user data exists in localStorage on initial load
     try {
-      const storedUser = localStorage.getItem('sasyarakshak_user');
+      const storedUser = localStorage.getItem('krishimitra_user');
       if (storedUser) {
         setUser(JSON.parse(storedUser));
       }
     } catch (error) {
       console.error("Failed to parse user from localStorage", error);
-      localStorage.removeItem('sasyarakshak_user');
+      localStorage.removeItem('krishimitra_user');
     } finally {
         setIsLoading(false);
     }
   }, []);
 
   const login = (userData: User) => {
-    localStorage.setItem('sasyarakshak_user', JSON.stringify(userData));
+    localStorage.setItem('krishimitra_user', JSON.stringify(userData));
     setUser(userData);
   };
 
   const logout = () => {
-    localStorage.removeItem('sasyarakshak_user');
+    localStorage.removeItem('krishimitra_user');
     setUser(null);
   };
 

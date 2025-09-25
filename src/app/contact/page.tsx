@@ -45,8 +45,8 @@ export default function ContactPage() {
                     <Mail className="h-6 w-6 text-primary" />
                     <div>
                       <h3 className="font-semibold">Email Support</h3>
-                      <a href="mailto:support@sasyarakshak.org" className="text-muted-foreground hover:text-primary">
-                        support@sasyarakshak.org
+                      <a href="mailto:support@krishimitra.org" className="text-muted-foreground hover:text-primary">
+                        support@krishimitra.org
                       </a>
                     </div>
                   </div>

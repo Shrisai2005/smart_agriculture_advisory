@@ -8,7 +8,7 @@ export function Footer() {
         <div className="flex flex-col items-center justify-between gap-4 md:flex-row">
           <Logo />
           <p className="text-sm text-muted-foreground">
-            &copy; {new Date().getFullYear()} Sasyarakshak. All rights reserved.
+            &copy; {new Date().getFullYear()} Krishimitra. All rights reserved.
           </p>
           <nav className="flex gap-4">
             <Link href="/privacy" className="text-sm hover:underline">

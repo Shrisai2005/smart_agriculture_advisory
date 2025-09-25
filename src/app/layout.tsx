@@ -113,7 +113,7 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <title>Sasyarakshak</title>
+        <title>Krishimitra</title>
         <meta name="description" content="Empowering Small Farmers with Smart Crop Advisory" />
         <link rel="icon" href="/favicon.ico" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

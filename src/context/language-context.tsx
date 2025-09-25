@@ -17,20 +17,20 @@ export const LanguageProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     try {
-      const storedLanguage = localStorage.getItem('sasyarakshak_language') as Language;
+      const storedLanguage = localStorage.getItem('krishimitra_language') as Language;
       if (storedLanguage && languages.some(l => l.value === storedLanguage)) {
         setLanguageState(storedLanguage);
       }
     } catch (error) {
       console.error("Failed to parse language from localStorage", error);
-      localStorage.removeItem('sasyarakshak_language');
+      localStorage.removeItem('krishimitra_language');
     } finally {
         setIsLoaded(true);
     }
   }, []);
 
   const setLanguage = (lang: Language) => {
-    localStorage.setItem('sasyarakshak_language', lang);
+    localStorage.setItem('krishimitra_language', lang);
     setLanguageState(lang);
   };
   
