@@ -60,13 +60,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-muted/40 p-4">
-      <Card className="w-full max-w-sm">
+    <div className="flex min-h-screen items-center justify-center p-4">
+      <Card className="w-full max-w-sm glassmorphic">
         <CardHeader className="text-center">
           <Link href="/" className="mb-4 inline-block pointer-events-none">
             <Logo />
           </Link>
-          <CardTitle className="text-2xl">{t.welcome}</CardTitle>
+          <CardTitle className="text-2xl font-headline">{t.welcome}</CardTitle>
           <CardDescription>
             {t.loginPrompt}
           </CardDescription>

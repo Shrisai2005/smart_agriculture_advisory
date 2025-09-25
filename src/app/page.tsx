@@ -26,6 +26,7 @@ import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Footer } from "@/components/layout/footer";
 import { useLanguage } from "@/context/language-context";
 import { getTranslation } from "@/lib/i18n";
+import { cn } from "@/lib/utils";
 
 export default function Home() {
   const { language } = useLanguage();
@@ -119,15 +120,15 @@ export default function Home() {
               data-ai-hint={heroImage.imageHint}
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-black/20" />
+          <div className="absolute inset-0 bg-gradient-to-t from-background to-transparent" />
           <div className="relative z-10 max-w-4xl px-4">
-            <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight text-shadow">
+            <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight text-shadow-lg [text-shadow:0_0_10px_hsl(var(--primary)),_0_0_20px_hsl(var(--primary))] text-primary-foreground">
               {t.heroTitle}
             </h1>
             <p className="mt-4 text-lg md:text-xl max-w-2xl mx-auto text-shadow-sm">
               {t.heroSubtitle}
             </p>
-            <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg">
+            <Button asChild size="lg" className="mt-8 shadow-lg transition-all duration-300 hover:shadow-primary/40">
               <Link href="#solution">
                 {t.exploreSolution} <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
@@ -143,7 +144,7 @@ export default function Home() {
               Small and marginal farmers, who form the backbone of Indian agriculture, face numerous hurdles that limit their productivity and profitability.
             </p>
             <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-                <Card className="text-left">
+                <Card className="text-left glassmorphic transition-all duration-300 hover:border-primary/50 hover:-translate-y-1">
                     <CardHeader>
                         <CardTitle className="text-lg">Soil Degradation</CardTitle>
                     </CardHeader>
@@ -151,7 +152,7 @@ export default function Home() {
                         <p className="text-muted-foreground">Lack of proper soil testing leads to nutrient imbalance and reduced yields.</p>
                     </CardContent>
                 </Card>
-                <Card className="text-left">
+                <Card className="text-left glassmorphic transition-all duration-300 hover:border-primary/50 hover:-translate-y-1">
                     <CardHeader>
                         <CardTitle className="text-lg">Chemical Overuse</CardTitle>
                     </CardHeader>
@@ -159,7 +160,7 @@ export default function Home() {
                         <p className="text-muted-foreground">Excessive use of fertilizers and pesticides harms the environment and increases costs.</p>
                     </CardContent>
                 </Card>
-                <Card className="text-left">
+                <Card className="text-left glassmorphic transition-all duration-300 hover:border-primary/50 hover:-translate-y-1">
                     <CardHeader>
                         <CardTitle className="text-lg">Lack of Localized Tools</CardTitle>
                     </CardHeader>
@@ -167,7 +168,7 @@ export default function Home() {
                         <p className="text-muted-foreground">Generic advice often fails to address specific local conditions and crop varieties.</p>
                     </CardContent>
                 </Card>
-                <Card className="text-left">
+                <Card className="text-left glassmorphic transition-all duration-300 hover:border-primary/50 hover:-translate-y-1">
                     <CardHeader>
                         <CardTitle className="text-lg">Access & Language Barriers</CardTitle>
                     </CardHeader>
@@ -193,9 +194,9 @@ export default function Home() {
             <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
               {featureCards.map((feature) => (
                 <Link href={feature.href} key={feature.title} className="group">
-                  <Card className="flex flex-col h-full transition-all duration-200 group-hover:shadow-xl group-hover:-translate-y-1">
+                  <Card className={cn("glassmorphic flex flex-col h-full transition-all duration-300 hover:shadow-xl hover:shadow-primary/20 hover:-translate-y-2 hover:border-primary/50")}>
                     <CardHeader className="flex-row items-start gap-4">
-                      <div className="p-2 bg-primary/10 rounded-lg">
+                      <div className="p-3 bg-primary/10 rounded-lg border border-primary/20">
                         <feature.icon className="w-6 h-6 text-primary" />
                       </div>
                       <CardTitle>{feature.title}</CardTitle>
@@ -214,10 +215,10 @@ export default function Home() {
             <h2 className="text-3xl font-bold text-center font-headline sm:text-4xl">Creating a Positive Impact</h2>
              <div className="mt-12 grid gap-8 md:grid-cols-3">
                {impactCards.map((card) => (
-                <Card key={card.title} className="text-center">
+                <Card key={card.title} className="text-center glassmorphic transition-all duration-300 hover:shadow-accent/20 hover:border-accent/50">
                     <CardHeader>
-                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
-                            <card.icon className="h-8 w-8 text-primary" />
+                        <div className="mx-auto flex h-20 w-20 items-center justify-center rounded-full bg-accent/10 border border-accent/20">
+                            <card.icon className="h-10 w-10 text-accent" />
                         </div>
                     </CardHeader>
                     <CardContent>
@@ -234,10 +235,10 @@ export default function Home() {
             <h2 className="text-3xl font-bold text-center font-headline sm:text-4xl">Expected Outcomes</h2>
             <div className="mt-12 grid grid-cols-2 gap-8 md:grid-cols-4">
               {outcomeCards.map((outcome) => (
-                <Card key={outcome.label} className="text-center">
+                <Card key={outcome.label} className="text-center glassmorphic">
                   <CardContent className="pt-6">
-                    <outcome.icon className="w-10 h-10 text-accent mx-auto" />
-                    <div className="mt-4 text-3xl font-bold text-primary">{outcome.stat}</div>
+                    <outcome.icon className="w-10 h-10 text-primary mx-auto" />
+                    <div className="mt-4 text-3xl font-bold text-foreground">{outcome.stat}</div>
                     <p className="text-muted-foreground">{outcome.label}</p>
                   </CardContent>
                 </Card>
@@ -250,9 +251,9 @@ export default function Home() {
             <h2 className="text-3xl font-bold text-center font-headline sm:text-4xl">Our Collaborative Ecosystem</h2>
             <div className="mt-12 flex flex-wrap justify-center gap-8">
               {stakeholderCards.map((stakeholder) => (
-                <div key={stakeholder.name} className="flex flex-col items-center gap-2">
-                  <div className="flex h-16 w-16 items-center justify-center rounded-full bg-muted">
-                    <stakeholder.icon className="h-8 w-8 text-muted-foreground" />
+                <div key={stakeholder.name} className="flex flex-col items-center gap-3">
+                  <div className="flex h-20 w-20 items-center justify-center rounded-full bg-muted border border-border transition-all duration-300 hover:bg-primary/20 hover:border-primary/50 group">
+                    <stakeholder.icon className="h-8 w-8 text-muted-foreground transition-all duration-300 group-hover:text-primary" />
                   </div>
                   <p className="font-medium">{stakeholder.name}</p>
                 </div>
@@ -262,12 +263,12 @@ export default function Home() {
 
           {/* About Section */}
           <section id="about">
-             <Card className="bg-secondary">
+             <Card className="glassmorphic bg-primary/10 border-primary/20">
                 <CardHeader>
-                    <CardTitle className="text-2xl font-headline">About the Project</CardTitle>
+                    <CardTitle className="text-2xl font-headline text-primary">About the Project</CardTitle>
                 </CardHeader>
                 <CardContent>
-                    <p className="text-secondary-foreground">This project is an initiative under the theme of Agriculture/FoodTech, supported by the Government of Punjab and the Department of Higher Education. Our mission is to leverage software and AI technology to build a more sustainable and profitable future for small-scale agriculture.</p>
+                    <p className="text-primary-foreground/80">This project is an initiative under the theme of Agriculture/FoodTech, supported by the Government of Punjab and the Department of Higher Education. Our mission is to leverage software and AI technology to build a more sustainable and profitable future for small-scale agriculture.</p>
                 </CardContent>
             </Card>
           </section>

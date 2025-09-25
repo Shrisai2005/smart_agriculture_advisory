@@ -18,8 +18,8 @@ const config: Config = {
     },
     extend: {
       fontFamily: {
-        body: ['"Inter"', ...fontFamily.sans],
-        headline: ['"Inter"', ...fontFamily.sans],
+        body: ['"Roboto"', ...fontFamily.sans],
+        headline: ['"Orbitron"', ...fontFamily.sans],
         code: ['monospace'],
       },
       colors: {

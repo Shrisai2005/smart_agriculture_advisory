@@ -4,72 +4,85 @@
 
 @layer base {
   :root {
-    --background: 20 14% 96%;
-    --foreground: 20 10% 25%;
-    --card: 0 0% 100%;
-    --card-foreground: 20 10% 25%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 20 10% 25%;
-    --primary: 142 60% 30%;
-    --primary-foreground: 142 60% 95%;
-    --secondary: 142 10% 88%;
-    --secondary-foreground: 142 50% 20%;
-    --muted: 142 10% 92%;
-    --muted-foreground: 142 5% 45%;
-    --accent: 45 90% 55%;
-    --accent-foreground: 45 90% 15%;
-    --destructive: 0 84.2% 60.2%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 142 10% 80%;
-    --input: 142 10% 85%;
-    --ring: 142 60% 30%;
+    --background: 224 71% 4%;
+    --foreground: 210 40% 98%;
+
+    --card: 224 71% 10%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 224 71% 4%;
+    --popover-foreground: 210 40% 98%;
+    
+    --primary: 130 84% 48%; /* Neon Green */
+    --primary-foreground: 210 40% 9%;
+
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 33% 17%;
+    --muted-foreground: 210 40% 64.9%;
+    
+    --accent: 217 91% 60%; /* Bright Blue */
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217 33% 27%;
+    --input: 217 33% 27%;
+    --ring: 130 84% 48%; /* Neon Green for focus rings */
+
     --radius: 0.5rem;
-    --chart-1: 142 60% 30%;
-    --chart-2: 0 70% 50%;
+
+    --chart-1: 130 80% 50%;
+    --chart-2: 217 90% 65%;
     --chart-3: 30 80% 55%;
     --chart-4: 280 65% 60%;
     --chart-5: 340 75% 55%;
 
-    --sidebar-background: 20 14% 96%;
-    --sidebar-foreground: 20 10% 25%;
-    --sidebar-border: 142 10% 80%;
-    --sidebar-accent: 142 10% 90%;
-    --sidebar-accent-foreground: 142 50% 15%;
-    --sidebar-ring: 142 60% 30%;
+    --sidebar-background: 224 71% 6%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-border: 217 33% 20%;
+    --sidebar-accent: 217 33% 15%;
+    --sidebar-accent-foreground: 130 84% 60%;
+    --sidebar-ring: 130 84% 55%;
   }
 
   .dark {
-    --background: 142 10% 8%;
-    --foreground: 142 10% 92%;
-    --card: 142 10% 12%;
-    --card-foreground: 142 10% 92%;
-    --popover: 142 10% 8%;
-    --popover-foreground: 142 10% 92%;
-    --primary: 142 70% 60%;
-    --primary-foreground: 142, 60%, 15%;
-    --secondary: 142 10% 20%;
-    --secondary-foreground: 142 10% 92%;
-    --muted: 142 10% 20%;
-    --muted-foreground: 142 10% 70%;
-    --accent: 45 90% 55%;
-    --accent-foreground: 45 90% 15%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 142 10% 25%;
-    --input: 142 10% 25%;
-    --ring: 142 70% 60%;
-    --chart-1: 142 70% 60%;
-    --chart-2: 0 70% 50%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --background: 224 71% 4%;
+    --foreground: 210 40% 98%;
+
+    --card: 224 71% 10%;
+    --card-foreground: 210 40% 98%;
+
+    --popover: 224 71% 4%;
+    --popover-foreground: 210 40% 98%;
     
-    --sidebar-background: 142 10% 8%;
-    --sidebar-foreground: 142 10% 92%;
-    --sidebar-border: 142 10% 25%;
-    --sidebar-accent: 142 10% 20%;
-    --sidebar-accent-foreground: 142 10% 92%;
-    --sidebar-ring: 142 70% 60%;
+    --primary: 130 84% 48%; /* Neon Green */
+    --primary-foreground: 210 40% 9%;
+
+    --secondary: 217 33% 17%;
+    --secondary-foreground: 210 40% 98%;
+
+    --muted: 217 33% 17%;
+    --muted-foreground: 210 40% 64.9%;
+    
+    --accent: 217 91% 60%; /* Bright Blue */
+    --accent-foreground: 210 40% 98%;
+
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 217 33% 27%;
+    --input: 217 33% 27%;
+    --ring: 130 84% 48%; /* Neon Green for focus rings */
+    
+    --sidebar-background: 224 71% 6%;
+    --sidebar-foreground: 210 40% 98%;
+    --sidebar-border: 217 33% 20%;
+    --sidebar-accent: 217 33% 15%;
+    --sidebar-accent-foreground: 130 84% 60%;
+    --sidebar-ring: 130 84% 55%;
   }
 }
 
@@ -80,5 +93,11 @@
   body {
     @apply bg-background text-foreground;
     font-feature-settings: "rlig" 1, "calt" 1;
+  }
+}
+
+@layer components {
+  .glassmorphic {
+    @apply bg-card/50 backdrop-blur-xl border border-white/10 shadow-lg;
   }
 }
