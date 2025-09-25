@@ -3,7 +3,7 @@
 
 import { useState } from "react";
 import Image from "next/image";
-import { detectCropPestsAndDiseases } from "@/ai/flows/detect-crop-pests-and-diseases";
+import { detectCropPestsAndDiseases, DetectCropPestsAndDiseasesOutput } from "@/ai/flows/detect-crop-pests-and-diseases";
 import { useLanguage } from "@/context/language-context";
 import { getTranslation } from "@/lib/i18n";
 import { Button } from "@/components/ui/button";
@@ -16,7 +16,7 @@ import {
 } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Loader2, Bug, Upload, FlaskConical, AlertTriangle, FileHeart, ShieldCheck } from "lucide-react";
+import { Loader2, Bug, Upload, FlaskConical, AlertTriangle, FileHeart, ShieldCheck, HelpCircle } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { PlaceHolderImages } from "@/lib/placeholder-images";
 import { Separator } from "@/components/ui/separator";
@@ -29,21 +29,13 @@ import {
   TableRow,
 } from "@/components/ui/table";
 
-
-type DetectionResult = {
-  pestOrDisease: string;
-  diagnosis: string;
-  solution: string;
-  fertiliserAndMedicine: { name: string; price: string }[];
-};
-
 export default function PestDetectionPage() {
   const { language } = useLanguage();
   const t = getTranslation(language);
 
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState<string | null>(null);
-  const [result, setResult] = useState<DetectionResult | null>(null);
+  const [result, setResult] = useState<DetectCropPestsAndDiseasesOutput | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -87,6 +79,9 @@ export default function PestDetectionPage() {
       setIsLoading(false);
     }
   };
+
+  const isRelevantResult = result && result.isRelevant;
+  const isIrrelevantResult = result && !result.isRelevant;
 
   return (
     <div className="grid gap-8 md:grid-cols-2 max-w-6xl mx-auto">
@@ -165,6 +160,14 @@ export default function PestDetectionPage() {
               <p className="mt-4">The AI is inspecting your image...</p>
             </div>
           )}
+          
+          {isIrrelevantResult && (
+            <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
+              <HelpCircle className="h-16 w-16 text-amber-500" />
+              <p className="mt-4 font-semibold">No specific pest or disease identified.</p>
+              <p className="text-sm">The uploaded image does not appear to show an affected crop. Please try a different photo.</p>
+            </div>
+          )}
 
           {!isLoading && !result && !error && (
             <div className="flex flex-col items-center justify-center h-full text-center text-muted-foreground">
@@ -174,7 +177,7 @@ export default function PestDetectionPage() {
             </div>
           )}
           
-          {result && (
+          {isRelevantResult && result.pestOrDisease && (
             <div className="space-y-6">
               <div>
                 <h3 className="text-lg font-semibold flex items-center gap-2">
@@ -204,30 +207,32 @@ export default function PestDetectionPage() {
                 </div>
               </div>
               <Separator />
-              <div>
-                <h3 className="text-lg font-semibold flex items-center gap-2">
-                  <ShieldCheck className="h-5 w-5 text-primary" />
-                  {t.fertilizerAndMedicine}
-                </h3>
-                <div className="prose prose-sm max-w-none mt-2 rounded-md border">
-                  <Table>
-                    <TableHeader>
-                      <TableRow>
-                        <TableHead>{t.product}</TableHead>
-                        <TableHead className="text-right">{t.estimatedPrice}</TableHead>
-                      </TableRow>
-                    </TableHeader>
-                    <TableBody>
-                      {result.fertiliserAndMedicine.map((item, index) => (
-                        <TableRow key={index}>
-                          <TableCell className="font-medium">{item.name}</TableCell>
-                          <TableCell className="text-right">{item.price}</TableCell>
+              {result.fertiliserAndMedicine && result.fertiliserAndMedicine.length > 0 && (
+                <div>
+                  <h3 className="text-lg font-semibold flex items-center gap-2">
+                    <ShieldCheck className="h-5 w-5 text-primary" />
+                    {t.fertilizerAndMedicine}
+                  </h3>
+                  <div className="prose prose-sm max-w-none mt-2 rounded-md border">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead>{t.product}</TableHead>
+                          <TableHead className="text-right">{t.estimatedPrice}</TableHead>
                         </TableRow>
-                      ))}
-                    </TableBody>
-                  </Table>
+                      </TableHeader>
+                      <TableBody>
+                        {result.fertiliserAndMedicine.map((item, index) => (
+                          <TableRow key={index}>
+                            <TableCell className="font-medium">{item.name}</TableCell>
+                            <TableCell className="text-right">{item.price}</TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           )}
         </CardContent>
