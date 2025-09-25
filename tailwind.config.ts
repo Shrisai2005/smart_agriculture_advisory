@@ -18,8 +18,8 @@ const config: Config = {
     },
     extend: {
       fontFamily: {
-        body: ['"Helvetica Neue"', 'Arial', ...fontFamily.sans],
-        headline: ['"Helvetica Neue"', 'Arial', ...fontFamily.sans],
+        body: ['Arial', '"Helvetica Neue"', ...fontFamily.sans],
+        headline: ['Arial', '"Helvetica Neue"', ...fontFamily.sans],
         code: ['monospace'],
       },
       colors: {
