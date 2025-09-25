@@ -18,8 +18,8 @@ const config: Config = {
     },
     extend: {
       fontFamily: {
-        body: ['"Roboto"', ...fontFamily.sans],
-        headline: ['"Orbitron"', ...fontFamily.sans],
+        body: ['"PT Sans"', ...fontFamily.sans],
+        headline: ['"PT Sans"', ...fontFamily.sans],
         code: ['monospace'],
       },
       colors: {
