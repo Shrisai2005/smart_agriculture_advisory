@@ -1,6 +1,7 @@
 import type {Config} from 'tailwindcss';
+import { fontFamily } from "tailwindcss/defaultTheme";
 
-export default {
+const config: Config = {
   darkMode: ['class'],
   content: [
     './src/pages/**/*.{js,ts,jsx,tsx,mdx}',
@@ -17,8 +18,8 @@ export default {
     },
     extend: {
       fontFamily: {
-        body: ['"PT Sans"', 'sans-serif'],
-        headline: ['"PT Sans"', 'sans-serif'],
+        body: ['"Inter"', ...fontFamily.sans],
+        headline: ['"Inter"', ...fontFamily.sans],
         code: ['monospace'],
       },
       colors: {
@@ -119,4 +120,5 @@ export default {
       )
     },
   ],
-} satisfies Config;
+}
+export default config;

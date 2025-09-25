@@ -109,7 +109,7 @@ export default function MarketPricesPage() {
   };
 
   return (
-    <div className="max-w-6xl mx-auto">
+    <div className="w-full">
       <Card>
         <CardHeader>
           <CardTitle>{t.marketAnalysisTitle}</CardTitle>
@@ -242,16 +242,17 @@ export default function MarketPricesPage() {
                     </h3>
                     <div className="prose prose-sm max-w-none text-card-foreground">
                          {result.analysis.split('\n').filter(line => line.trim()).map((line, index) => {
-                            if (line.startsWith('###')) {
-                              return <h4 key={index} className="font-bold text-lg mt-4 mb-2">{line.replace('###', '').trim()}</h4>;
+                            const trimmedLine = line.trim();
+                            if (trimmedLine.startsWith('###')) {
+                              return <h4 key={index} className="font-bold text-lg mt-4 mb-2">{trimmedLine.replace('###', '').trim()}</h4>;
                             }
-                            if (line.startsWith('**')) {
-                                return <p key={index} className="font-semibold my-1">{line.replace(/\*\*/g, '')}</p>;
+                            if (trimmedLine.startsWith('**') && trimmedLine.endsWith('**')) {
+                                return <p key={index} className="font-semibold my-1">{trimmedLine.replace(/\*\*/g, '')}</p>;
                             }
-                            if (line.startsWith('- ')) {
-                              return <li key={index} className="ml-4 list-disc">{line.substring(2)}</li>;
+                            if (trimmedLine.startsWith('- ')) {
+                              return <li key={index} className="ml-4 list-disc">{trimmedLine.substring(2)}</li>;
                             }
-                            return <p key={index}>{line}</p>;
+                            return <p key={index}>{trimmedLine}</p>;
                           })}
                     </div>
                 </div>

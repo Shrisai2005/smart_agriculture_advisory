@@ -37,31 +37,37 @@ export default function Home() {
       icon: Bot,
       title: t.aiChatbot,
       description: "Get real-time crop advice and soil health guidance in your local language through text or voice.",
+      href: "/tools/chatbot",
     },
     {
       icon: Leaf,
       title: t.cropAdvisor,
       description: "Receive personalized recommendations for soil health and crop management to boost your yield.",
+      href: "/tools/soil-health",
     },
     {
       icon: Bug,
       title: t.pestDetection,
       description: "Upload an image of an affected crop to quickly identify pests and diseases and get solutions.",
+      href: "/tools/pest-detection",
     },
     {
       icon: Cloud,
       title: t.weatherAlerts,
       description: "Stay ahead of adverse weather with real-time, location-specific forecasts and alerts.",
+      href: "/tools/weather",
     },
     {
       icon: LineChart,
       title: t.marketPrices,
       description: "Access up-to-date market prices to sell your produce at the best possible time and price.",
+      href: "/tools/market-prices",
     },
     {
       icon: Sprout,
       title: "Feedback-Driven System",
       description: "Our platform continuously improves based on your feedback to better serve your needs.",
+      href: "/contact",
     },
   ];
 
@@ -99,7 +105,7 @@ export default function Home() {
   ];
 
   return (
-    <div className="flex flex-col min-h-screen">
+    <div className="flex flex-col min-h-[calc(100vh-theme(spacing.16))] -m-4 sm:-m-6">
       <main className="flex-1">
         {/* Hero Section */}
         <section className="relative h-[60vh] md:h-[70vh] flex items-center justify-center text-center text-white">
@@ -113,7 +119,7 @@ export default function Home() {
               data-ai-hint={heroImage.imageHint}
             />
           )}
-          <div className="absolute inset-0 bg-black/50" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-black/20" />
           <div className="relative z-10 max-w-4xl px-4">
             <h1 className="text-4xl md:text-6xl font-bold font-headline tracking-tight text-shadow">
               {t.heroTitle}
@@ -121,7 +127,7 @@ export default function Home() {
             <p className="mt-4 text-lg md:text-xl max-w-2xl mx-auto text-shadow-sm">
               {t.heroSubtitle}
             </p>
-            <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90">
+            <Button asChild size="lg" className="mt-8 bg-accent text-accent-foreground hover:bg-accent/90 shadow-lg">
               <Link href="#solution">
                 {t.exploreSolution} <ArrowRight className="ml-2 h-5 w-5" />
               </Link>
@@ -137,7 +143,7 @@ export default function Home() {
               Small and marginal farmers, who form the backbone of Indian agriculture, face numerous hurdles that limit their productivity and profitability.
             </p>
             <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-4">
-                <Card>
+                <Card className="text-left">
                     <CardHeader>
                         <CardTitle className="text-lg">Soil Degradation</CardTitle>
                     </CardHeader>
@@ -145,7 +151,7 @@ export default function Home() {
                         <p className="text-muted-foreground">Lack of proper soil testing leads to nutrient imbalance and reduced yields.</p>
                     </CardContent>
                 </Card>
-                <Card>
+                <Card className="text-left">
                     <CardHeader>
                         <CardTitle className="text-lg">Chemical Overuse</CardTitle>
                     </CardHeader>
@@ -153,7 +159,7 @@ export default function Home() {
                         <p className="text-muted-foreground">Excessive use of fertilizers and pesticides harms the environment and increases costs.</p>
                     </CardContent>
                 </Card>
-                <Card>
+                <Card className="text-left">
                     <CardHeader>
                         <CardTitle className="text-lg">Lack of Localized Tools</CardTitle>
                     </CardHeader>
@@ -161,7 +167,7 @@ export default function Home() {
                         <p className="text-muted-foreground">Generic advice often fails to address specific local conditions and crop varieties.</p>
                     </CardContent>
                 </Card>
-                <Card>
+                <Card className="text-left">
                     <CardHeader>
                         <CardTitle className="text-lg">Access & Language Barriers</CardTitle>
                     </CardHeader>
@@ -186,15 +192,19 @@ export default function Home() {
             </p>
             <div className="mt-12 grid gap-8 md:grid-cols-2 lg:grid-cols-3">
               {featureCards.map((feature) => (
-                <Card key={feature.title} className="flex flex-col">
-                  <CardHeader className="flex-row items-center gap-4">
-                    <feature.icon className="w-8 h-8 text-primary" />
-                    <CardTitle>{feature.title}</CardTitle>
-                  </CardHeader>
-                  <CardContent className="flex-grow">
-                    <p className="text-muted-foreground">{feature.description}</p>
-                  </CardContent>
-                </Card>
+                <Link href={feature.href} key={feature.title} className="group">
+                  <Card className="flex flex-col h-full transition-all duration-200 group-hover:shadow-xl group-hover:-translate-y-1">
+                    <CardHeader className="flex-row items-start gap-4">
+                      <div className="p-2 bg-primary/10 rounded-lg">
+                        <feature.icon className="w-6 h-6 text-primary" />
+                      </div>
+                      <CardTitle>{feature.title}</CardTitle>
+                    </CardHeader>
+                    <CardContent className="flex-grow">
+                      <p className="text-muted-foreground">{feature.description}</p>
+                    </CardContent>
+                  </Card>
+                </Link>
               ))}
             </div>
           </section>
@@ -206,12 +216,12 @@ export default function Home() {
                {impactCards.map((card) => (
                 <Card key={card.title} className="text-center">
                     <CardHeader>
-                        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-primary/10">
-                            <card.icon className="h-6 w-6 text-primary" />
+                        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-primary/10">
+                            <card.icon className="h-8 w-8 text-primary" />
                         </div>
-                        <CardTitle>{card.title}</CardTitle>
                     </CardHeader>
                     <CardContent>
+                        <CardTitle className="text-xl mb-2">{card.title}</CardTitle>
                         <p className="text-muted-foreground">{card.description}</p>
                     </CardContent>
                 </Card>

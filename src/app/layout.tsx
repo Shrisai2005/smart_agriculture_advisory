@@ -32,14 +32,6 @@ import { AuthProvider, useAuth } from "@/context/auth-context";
 import { LanguageProvider } from "@/context/language-context";
 import { useEffect } from "react";
 
-// export const metadata: Metadata = {
-//   title: "Sasyarakshak",
-//   description: "Empowering Small Farmers with Smart Crop Advisory",
-//   icons: {
-//     icon: "/favicon.ico",
-//   },
-// };
-
 function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, logout, isLoading } = useAuth();
   const pathname = usePathname();
@@ -56,8 +48,11 @@ function AppLayout({ children }: { children: React.ReactNode }) {
   }, [user, pathname, router, isLoading]);
 
   if (isLoading) {
-      // You can render a global loading spinner here if you want
-      return null;
+      return (
+        <div className="flex min-h-screen items-center justify-center">
+            {/* You can render a global loading spinner here */}
+        </div>
+      );
   }
 
   if (!user || pathname === '/login') {
@@ -80,7 +75,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
         </SidebarFooter>
       </Sidebar>
       <SidebarInset>
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6 sm:py-4">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-4 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60 px-4 sm:static sm:h-auto sm:border-0 sm:bg-transparent sm:px-6 sm:py-4">
           <SidebarTrigger className="sm:hidden" />
           <div className="ml-auto flex items-center gap-2">
             <DropdownMenu>
@@ -104,7 +99,7 @@ function AppLayout({ children }: { children: React.ReactNode }) {
             </DropdownMenu>
           </div>
         </header>
-        <main className="flex flex-1 flex-col">{children}</main>
+        <main className="flex flex-1 flex-col p-4 sm:p-6">{children}</main>
       </SidebarInset>
     </SidebarProvider>
   );
@@ -128,7 +123,7 @@ export default function RootLayout({
           crossOrigin=""
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=PT+Sans:wght@400;700&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
           rel="stylesheet"
         />
       </head>
